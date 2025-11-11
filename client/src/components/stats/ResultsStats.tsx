@@ -1,6 +1,4 @@
-import { useState, useMemo } from "react";
-import { ChessComGame, FilterOptions } from "@/types/chess";
-import { StatsCalculator, TotalMatchesStats } from "@/utils/statsCalculator";
+import { TotalMatchesStats } from "@/utils/statsCalculator";
 import StatsBase from "./StatsBase";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 

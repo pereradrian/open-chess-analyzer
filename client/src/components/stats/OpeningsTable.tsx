@@ -9,7 +9,7 @@ interface OpeningsTableProps {
   playerUsername: string;
 }
 
-type SortField = 'games' | 'wins' | 'losses' | 'draws' | 'winRate' | 'averageAccuracy';
+type SortField = 'games' | 'wins' | 'losses' | 'draws' | 'winRate' | 'winLossRate' | 'averageAccuracy';
 type SortDirection = 'asc' | 'desc';
 
 export default function OpeningsTable({ games, playerUsername }: OpeningsTableProps) {
@@ -151,6 +151,13 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
                 </th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
+                  onClick={() => handleSort('winLossRate')}
+                >
+                  Win / loss (%)
+                  <SortIcon field="winLossRate" />
+                </th>
+                <th 
+                  className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('averageAccuracy')}
                 >
                   Precisión
@@ -177,6 +184,9 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
                   </td>
                   <td className="text-right p-2 font-semibold">
                     {opening.winRate.toFixed(1)}%
+                  </td>
+                  <td className="text-right p-2 font-semibold">
+                    {opening.winLossRate.toFixed(1)}%
                   </td>
                   <td className="text-right p-2">
                     {opening.averageAccuracy !== undefined 

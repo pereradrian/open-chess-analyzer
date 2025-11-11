@@ -1,4 +1,4 @@
-import { ChessComGame, GameStats, AccuracyStats, OpponentRatingStats, EndReason } from '@/types/chess';
+import { ChessComGame, GameStats, AccuracyStats, OpponentRatingStats } from '@/types/chess';
 
 export class EvolutionData {
   data: Array<{

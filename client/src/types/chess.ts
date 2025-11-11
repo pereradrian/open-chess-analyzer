@@ -133,6 +133,7 @@ export interface OpeningStats {
   winRate: number;
   drawRate: number;
   lossRate: number;
+  winLossRate: number;
   averageAccuracy?: number;
 }
 

@@ -50,7 +50,7 @@ export class ChessComApiService {
    */
   async getAllGames(
     username: string,
-    onProgress?: (current: number, total: number) => void
+    onProgress?: (_current: number, _total: number) => void
   ): Promise<ChessComGame[]> {
     const archives = await this.getArchives(username);
     const allGames: ChessComGame[] = [];

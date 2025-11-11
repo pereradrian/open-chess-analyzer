@@ -1,5 +1,3 @@
-import { useState, useMemo } from "react";
-import { ChessComGame, FilterOptions } from "@/types/chess";
 import StatsBase from "./StatsBase";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { TotalMatchesStats } from "@/utils/statsCalculator";
@@ -9,6 +7,7 @@ const COLORS = {
   losses: ['#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'],
   draws: ['#eab308', '#ca8a04', '#a16207', '#854d0e', '#713f12'],
 };
+
 
 export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStats: TotalMatchesStats} ) {
 
@@ -23,18 +22,18 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
     .sort((a, b) => b.value - a.value);
 
     return (
-      <div className="flex-1 min-h-64 flex flex-col items-center justify-center">
+      <div className="flex-1 flex flex-col items-center justify-center">
         <h4 className="text-sm font-semibold mb-2 text-center">{title}</h4>
-        <div className="w-full h-64 p-4">
+        <div className="w-full h-64 m-4">
         <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
+          <PieChart  margin={{ top: 16, right: 0, bottom: 16, left: 0 }}>
             <Pie
               data={chartData}
               cx="50%"
               cy="50%"
               labelLine={false}
               label={({ percentage }) => `${percentage.toFixed(1)} %`}
-              outerRadius={50}
+              outerRadius={64}
               fill="#8884d8"
               dataKey="value"
             >
@@ -49,15 +48,16 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
               }}
               itemStyle={{ color: 'hsl(var(--foreground))' }}
               labelStyle={{ color: 'hsl(var(--foreground))' }}
-              formatter={(value: number, name: string, props: any) => [
-                `${value} (${props.payload.percentage.toFixed(1)}%)`,
-                name
-              ]}
+              formatter={(value: number, name: string, entry: any) => {
+                const percentage = entry?.payload?.[0]?.payload?.percentage ?? 0;
+                return [`${value} (${percentage.toFixed(1)}%)`, name];
+              }}
             />
             <Legend
               layout="horizontal"
               verticalAlign="bottom"
               align="center"
+              wrapperStyle={{ height: '24px' }}
               />
           </PieChart>
         </ResponsiveContainer>

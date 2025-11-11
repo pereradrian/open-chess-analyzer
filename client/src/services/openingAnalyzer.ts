@@ -128,8 +128,7 @@ export class OpeningAnalyzer {
 
       if (playerResult === 'win') {
         openingMap[key].wins++;
-      } else if (playerResult === 'checkmated' || playerResult === 'resigned' || 
-                 playerResult === 'timeout' || playerResult === 'abandoned') {
+      } else if (playerResult === 'loss') {
         openingMap[key].losses++;
       } else {
         openingMap[key].draws++;
@@ -152,6 +151,7 @@ export class OpeningAnalyzer {
         winRate: (data.wins / data.games) * 100,
         drawRate: (data.draws / data.games) * 100,
         lossRate: (data.losses / data.games) * 100,
+        winLossRate: data.losses == 0 ? 100 : (data.wins / data.losses) * 100,
         averageAccuracy: data.gamesWithAccuracy > 0 
           ? data.totalAccuracy / data.gamesWithAccuracy 
           : undefined,
