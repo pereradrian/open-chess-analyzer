@@ -13,9 +13,7 @@ import time
 import shutil
 from pathlib import Path
 from typing import List
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
+from curl_cffi import requests
 from tqdm import tqdm
 
 BASE = "https://api.chess.com/pub/player"
@@ -23,29 +21,61 @@ BASE = "https://api.chess.com/pub/player"
 # Cambio prudente entre requests para no golpear la API
 REQUEST_TIMEOUT = 15  # segundos
 
+HEADERS = {
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Pragma": "no-cache",
+    "Upgrade-Insecure-Requests": "1",
+    "Host": "api.chess.com",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Sec-GPC": "1",
+    "Connection": "keep-alive",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
+    "Sec-Fetch-User": "?1",
+    "Priority": "u=0, i"
+    
+}
 
 def create_session(retries: int = 3, backoff: float = 0.5) -> requests.Session:
-    s = requests.Session()
-    retry = Retry(
-        total=retries,
-        backoff_factor=backoff,
-        status_forcelist=(429, 500, 502, 503, 504),
-        allowed_methods=frozenset(["GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS"]),
-    )
-    adapter = HTTPAdapter(max_retries=retry)
-    s.mount("https://", adapter)
-    s.mount("http://", adapter)
-    # user-agent razonable
-    s.headers.update({"User-Agent": "chess-pgn-downloader/1.0 (+https://example.org)"})
-    return s
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    return session
 
+def get_json(session, url, max_attempts=8):
+    last_error = None
+
+    for attempt in range(max_attempts):
+        try:
+            response = session.get(
+                url,
+                impersonate="chrome",
+                http_version="v3",
+                timeout=30,
+            )
+
+            response.raise_for_status()
+            return response.json()
+
+        except Exception as exception:
+            last_error = exception
+
+            wait = min(2 ** attempt, 30)
+            print(
+                f"Attempt {attempt + 1}/{max_attempts} failed: "
+                f"{type(exception).__name__}: {exception}. Retrying in {wait}s..."
+            )
+
+            time.sleep(wait)
+
+    raise last_error
 
 def get_archives(session: requests.Session, username: str) -> List[str]:
     url = f"{BASE}/{username}/games/archives"
-    resp = session.get(url, timeout=REQUEST_TIMEOUT)
-    resp.raise_for_status()
-    js = resp.json()
-    archives = js.get("archives", [])
+    print(url)
+    body = get_json(session, url)
+    archives = body.get("archives", [])
     return archives
 
 
@@ -53,10 +83,8 @@ def download_archive(session: requests.Session, archive_url: str) -> List[str]:
     """
     Devuelve lista de PGN strings (una por cada partida) contenidas en el archive_url.
     """
-    resp = session.get(archive_url, timeout=REQUEST_TIMEOUT)
-    resp.raise_for_status()
-    js = resp.json()
-    games = js.get("games", [])
+    body = get_json(session, archive_url)
+    games = body.get("games", [])
     pgns: List[str] = []
     for g in games:
         # Según la API, el campo 'pgn' contiene la partida en formato PGN
@@ -86,14 +114,8 @@ def main(argv=None):
 
     session = create_session()
 
-    try:
-        archives = get_archives(session, username)
-    except requests.HTTPError as e:
-        print(f"Failed to fetch archives for {username}: {e}", file=sys.stderr)
-        sys.exit(2)
-    except Exception as e:
-        print(f"Unexpected error fetching archives: {e}", file=sys.stderr)
-        sys.exit(2)
+    archives = get_archives(session, username)
+
 
     if not archives:
         print(f"No archives found for user '{username}'.")
@@ -134,8 +156,6 @@ def main(argv=None):
             archive_files.append(archive_path)
             time.sleep(args.sleep)
 
-        except requests.HTTPError as e:
-            print(f"\nHTTP error downloading {archive_url}: {e}", file=sys.stderr)
         except Exception as e:
             print(f"\nError processing {archive_url}: {e}", file=sys.stderr)
 
