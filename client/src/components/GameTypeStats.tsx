@@ -7,7 +7,7 @@ import OpponentRatingStats from "./stats/OpponentRatingStats";
 import OpeningsTable from "./stats/OpeningsTable";
 import AccuracyStats from "./stats/AccuracyStats";
 import MoveTree from "./stats/MoveTree";
-import { DISPLAY_MOVE_TREE } from '@/const';
+import { DISPLAY_MOVE_TREE } from "@/const";
 
 interface GameTypeStatsProps {
   games: ChessComGame[];
@@ -18,9 +18,7 @@ function GameTypeStats({ games, timeClass }: GameTypeStatsProps) {
   if (games.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">
-          No {timeClass} games to show
-        </p>
+        <p className="text-muted-foreground">No {timeClass} games to show</p>
       </div>
     );
   }
@@ -34,7 +32,7 @@ function GameTypeStats({ games, timeClass }: GameTypeStatsProps) {
 
       {/* End Reasons Charts */}
       <div data-pdf-section>
-        <EndReasonsChart totalMatchesStats={totalMatchesStats}/>
+        <EndReasonsChart totalMatchesStats={totalMatchesStats} />
       </div>
 
       {/* Opponent Rating Statistics */}

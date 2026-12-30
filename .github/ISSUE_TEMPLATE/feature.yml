@@ -1,0 +1,12 @@
+name: Idea
+description: Something new, or a better way to do something
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What would you like to be able to do, and why?
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: When would it be done?
+      description: What should work for this to be finished

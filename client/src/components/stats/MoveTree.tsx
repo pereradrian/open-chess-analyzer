@@ -1,8 +1,14 @@
 import { useEffect, useRef, useMemo } from "react";
 import { ChessComGame } from "@/types/chess";
 import { MoveTreeBuilder } from "@/utils/moveTreeBuilder";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import * as d3 from 'd3';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import * as d3 from "d3";
 
 interface MoveTreeProps {
   games: ChessComGame[];
@@ -10,7 +16,11 @@ interface MoveTreeProps {
   minFrequency?: number;
 }
 
-export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: MoveTreeProps) {
+export default function MoveTree({
+  games,
+  maxDepth = 12,
+  minFrequency = 0.05,
+}: MoveTreeProps) {
   const svgRef = useRef<SVGSVGElement>(null);
 
   const treeData = useMemo(() => {
@@ -19,7 +29,11 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
   }, [games, maxDepth, minFrequency]);
 
   useEffect(() => {
-    if (!svgRef.current || !treeData.children || treeData.children.length === 0) {
+    if (
+      !svgRef.current ||
+      !treeData.children ||
+      treeData.children.length === 0
+    ) {
       return;
     }
 
@@ -30,19 +44,25 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
     const height = 800;
     const margin = { top: 20, right: 120, bottom: 20, left: 120 };
 
-    const svg = d3.select(svgRef.current)
+    const svg = d3
+      .select(svgRef.current)
       .attr("width", width)
       .attr("height", height)
       .attr("viewBox", [0, 0, width, height])
       .style("font", "10px sans-serif")
       .style("user-select", "none");
 
-    const g = svg.append("g")
+    const g = svg
+      .append("g")
       .attr("transform", `translate(${margin.left},${margin.top})`);
 
     // Create tree layout
-    const treeLayout = d3.tree()
-      .size([height - margin.top - margin.bottom, width - margin.left - margin.right]);
+    const treeLayout = d3
+      .tree()
+      .size([
+        height - margin.top - margin.bottom,
+        width - margin.left - margin.right,
+      ]);
 
     const root = d3.hierarchy<any>(treeData);
     const treeNodes = treeLayout(root);
@@ -62,18 +82,24 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         const frequency = d.target.data.attributes?.frequency || 0;
         return 1 + frequency * 4;
       })
-      .attr("d", d3.linkHorizontal()
-        .x((d: any) => d.y)
-        .y((d: any) => d.x) as any);
+      .attr(
+        "d",
+        d3
+          .linkHorizontal()
+          .x((d: any) => d.y)
+          .y((d: any) => d.x) as any
+      );
 
     // Add nodes
-    const node = g.selectAll(".node")
+    const node = g
+      .selectAll(".node")
       .data(treeNodes.descendants())
       .join("g")
       .attr("class", "node")
       .attr("transform", (d: any) => `translate(${d.y},${d.x})`);
 
-    node.append("circle")
+    node
+      .append("circle")
       .attr("r", (d: any) => {
         const frequency = d.data.attributes?.frequency || 1;
         return 3 + frequency * 7;
@@ -86,10 +112,11 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
       .attr("stroke", "var(--primary)")
       .attr("stroke-width", 2);
 
-    node.append("text")
+    node
+      .append("text")
       .attr("dy", "0.31em")
-      .attr("x", (d: any) => d.children ? -12 : 12)
-      .attr("text-anchor", (d: any) => d.children ? "end" : "start")
+      .attr("x", (d: any) => (d.children ? -12 : 12))
+      .attr("text-anchor", (d: any) => (d.children ? "end" : "start"))
       .attr("fill", "var(--foreground)")
       .attr("font-size", (d: any) => {
         const frequency = d.data.attributes?.frequency || 0;
@@ -100,10 +127,10 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         const count = d.data.count;
         return `${move} (${count})`;
       })
-      .clone(true).lower()
+      .clone(true)
+      .lower()
       .attr("stroke", "var(--background)")
       .attr("stroke-width", 3);
-
   }, [treeData]);
 
   if (!treeData.children || treeData.children.length === 0) {
@@ -122,7 +149,8 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
       <CardHeader>
         <CardTitle>Move Tree</CardTitle>
         <CardDescription>
-          Visualization of the most frequent moves. Thickness and opacity indicate frequency.
+          Visualization of the most frequent moves. Thickness and opacity
+          indicate frequency.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -131,8 +159,8 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         </div>
         <div className="mt-4 text-xs text-muted-foreground">
           <p>
-            Showing moves with a minimum frequency of {(minFrequency * 100).toFixed(0)}% 
-            up to depth {maxDepth}.
+            Showing moves with a minimum frequency of{" "}
+            {(minFrequency * 100).toFixed(0)}% up to depth {maxDepth}.
           </p>
         </div>
       </CardContent>

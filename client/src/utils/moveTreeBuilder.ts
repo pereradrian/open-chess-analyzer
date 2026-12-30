@@ -1,14 +1,17 @@
-import { Chess } from 'chess.js';
-import { ChessComGame, MoveTreeNode } from '@/types/chess';
+import { Chess } from "chess.js";
+import { ChessComGame, MoveTreeNode } from "@/types/chess";
 
 export class MoveTreeBuilder {
   /**
    * Build a move tree from a list of games
    */
-  static buildMoveTree(games: ChessComGame[], maxDepth: number = 15): MoveTreeNode {
+  static buildMoveTree(
+    games: ChessComGame[],
+    maxDepth: number = 15
+  ): MoveTreeNode {
     const root: MoveTreeNode = {
-      name: 'Start',
-      move: '',
+      name: "Start",
+      move: "",
       count: games.length,
       children: [],
       attributes: {
@@ -18,20 +21,22 @@ export class MoveTreeBuilder {
 
     games.forEach(game => {
       const chess = new Chess();
-      
+
       try {
         chess.loadPgn(game.pgn);
         const history = chess.history({ verbose: true });
-        
+
         let currentNode = root;
-        
+
         for (let i = 0; i < Math.min(history.length, maxDepth); i++) {
           const move = history[i];
           const moveSan = move.san;
-          
+
           // Find or create child node
-          let childNode = currentNode.children?.find(child => child.move === moveSan);
-          
+          let childNode = currentNode.children?.find(
+            child => child.move === moveSan
+          );
+
           if (!childNode) {
             childNode = {
               name: moveSan,
@@ -42,20 +47,20 @@ export class MoveTreeBuilder {
                 frequency: 0,
               },
             };
-            
+
             if (!currentNode.children) {
               currentNode.children = [];
             }
-            
+
             currentNode.children.push(childNode);
           }
-          
+
           childNode.count++;
-          
+
           currentNode = childNode;
         }
       } catch (error) {
-        console.error('Error processing game for move tree:', error);
+        console.error("Error processing game for move tree:", error);
       }
     });
 
@@ -77,7 +82,7 @@ export class MoveTreeBuilder {
       child.attributes = {
         frequency: child.count / node.count,
       };
-      
+
       this.calculateFrequencies(child);
     });
   }
@@ -97,7 +102,10 @@ export class MoveTreeBuilder {
   /**
    * Prune tree to only keep most common branches
    */
-  static pruneTree(node: MoveTreeNode, minFrequency: number = 0.05): MoveTreeNode {
+  static pruneTree(
+    node: MoveTreeNode,
+    minFrequency: number = 0.05
+  ): MoveTreeNode {
     if (!node.children || node.children.length === 0) {
       return node;
     }

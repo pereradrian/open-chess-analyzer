@@ -25,7 +25,12 @@ interface SavedPlayersProps {
 const ALL = "all players";
 
 /** Buttons to switch between the players whose games are already here */
-export default function SavedPlayers({ players, currentId, onOpen, onDelete }: SavedPlayersProps) {
+export default function SavedPlayers({
+  players,
+  currentId,
+  onOpen,
+  onDelete,
+}: SavedPlayersProps) {
   // What was pressed once: deleting takes a second press
   const [confirming, setConfirming] = useState<string | null>(null);
 
@@ -50,26 +55,39 @@ export default function SavedPlayers({ players, currentId, onOpen, onDelete }: S
   );
 
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Saved players">
+    <div
+      className="mb-4 flex flex-wrap items-center gap-2"
+      role="group"
+      aria-label="Saved players"
+    >
       {players.map(player => (
         <Button
           key={player.id}
           variant="outline"
           size="sm"
-          className={cn("max-w-full max-sm:h-11", player.id === currentId && "border-primary! bg-primary/15!")}
+          className={cn(
+            "max-w-full max-sm:h-11",
+            player.id === currentId && "border-primary! bg-primary/15!"
+          )}
           aria-pressed={player.id === currentId}
           onClick={() => onOpen(player.name)}
         >
           <span className="truncate">{player.name}</span>
           <span className="font-normal text-muted-foreground">
-            {player.updatedAt === null ? "not finished" : player.games.toLocaleString("en")}
+            {player.updatedAt === null
+              ? "not finished"
+              : player.games.toLocaleString("en")}
           </span>
         </Button>
       ))}
 
       <Dialog onOpenChange={() => setConfirming(null)}>
         <DialogTrigger asChild>
-          <Button variant="ghost" size="sm" className="text-muted-foreground max-sm:h-11">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground max-sm:h-11"
+          >
             <Settings2 />
             Manage
           </Button>
@@ -78,18 +96,23 @@ export default function SavedPlayers({ players, currentId, onOpen, onDelete }: S
           <DialogHeader>
             <DialogTitle>Saved players</DialogTitle>
             <DialogDescription>
-              Their games are kept in this browser, so they open at once. They use up to{" "}
-              {formatMegabytes(totalBytes)}.
+              Their games are kept in this browser, so they open at once. They
+              use up to {formatMegabytes(totalBytes)}.
             </DialogDescription>
           </DialogHeader>
           <ul className="divide-y divide-border">
             {players.map(player => (
-              <li key={player.id} className="flex items-center justify-between gap-3 py-2">
+              <li
+                key={player.id}
+                className="flex items-center justify-between gap-3 py-2"
+              >
                 <div className="min-w-0 text-sm">
                   <p className="truncate font-medium">{player.name}</p>
                   <p className="text-muted-foreground">
                     {player.games.toLocaleString("en")} games ·{" "}
-                    {player.saved ? formatMegabytes(player.bytes) : "until you close the page"}
+                    {player.saved
+                      ? formatMegabytes(player.bytes)
+                      : "until you close the page"}
                     <br />
                     {player.updatedAt === null
                       ? "Download not finished"
@@ -101,7 +124,9 @@ export default function SavedPlayers({ players, currentId, onOpen, onDelete }: S
             ))}
           </ul>
           {players.length > 1 && (
-            <div className="flex justify-end">{deleteButton(ALL, "Delete all")}</div>
+            <div className="flex justify-end">
+              {deleteButton(ALL, "Delete all")}
+            </div>
           )}
         </DialogContent>
       </Dialog>

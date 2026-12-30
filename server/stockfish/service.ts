@@ -104,7 +104,8 @@ export class StockfishService {
     let engine: Engine | undefined;
     try {
       signal.throwIfAborted();
-      engine = this.idleEngines.pop() ?? (await Engine.start(this.engine!.path));
+      engine =
+        this.idleEngines.pop() ?? (await Engine.start(this.engine!.path));
       return await task(engine);
     } finally {
       if (engine && !engine.closed) this.idleEngines.push(engine);

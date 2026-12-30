@@ -67,42 +67,46 @@ docker run --rm -p 8080:5330 open-chess-stats
 
 Set these environment variables before starting the app:
 
-| Variable          | Default            | Use                                                                                |
-| ----------------- | ------------------ | ---------------------------------------------------------------------------------- |
-| `PORT`            | `3000`             | Port of the app                                                                    |
-| `HOST`            | `localhost`        | Use `0.0.0.0` to open the app from other devices, which cannot use Stockfish       |
-| `STOCKFISH`       |                    | Set to `off` to disable the analysis, like `--no-stockfish`                        |
-| `STOCKFISH_PATH`  |                    | Use a specific Stockfish program                                                   |
-| `STOCKFISH_NODES` | `20000`            | Positions searched per move: higher is more precise, and slower                    |
-| `STOCKFISH_DIR`   | `.local/stockfish` | Where Stockfish and its results are kept                                           |
+| Variable          | Default            | Use                                                                          |
+| ----------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `PORT`            | `3000`             | Port of the app                                                              |
+| `HOST`            | `localhost`        | Use `0.0.0.0` to open the app from other devices, which cannot use Stockfish |
+| `STOCKFISH`       |                    | Set to `off` to disable the analysis, like `--no-stockfish`                  |
+| `STOCKFISH_PATH`  |                    | Use a specific Stockfish program                                             |
+| `STOCKFISH_NODES` | `20000`            | Positions searched per move: higher is more precise, and slower              |
+| `STOCKFISH_DIR`   | `.local/stockfish` | Where Stockfish and its results are kept                                     |
 
 ## Development
 
-You need Node.js 22.12 or newer and pnpm.
+You need Node.js 22.13 or newer and pnpm.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-| Command      | Use                                              |
-| ------------ | ------------------------------------------------ |
-| `pnpm dev`   | Start the app, reloading when the client changes |
-| `pnpm build` | Build the client and the server into `dist/`     |
-| `pnpm start` | Start the built app                              |
-| `pnpm check` | Check types                                      |
-| `pnpm lint`  | Check code style                                 |
-| `pnpm test`  | Run the tests                                    |
+| Command         | Use                                              |
+| --------------- | ------------------------------------------------ |
+| `pnpm dev`      | Start the app, reloading when the client changes |
+| `pnpm build`    | Build the client and the server into `dist/`     |
+| `pnpm start`    | Start the built app                              |
+| `pnpm check`    | Check types                                      |
+| `pnpm lint`     | Check code style                                 |
+| `pnpm test`     | Run the tests                                    |
+| `pnpm test:e2e` | Run the browser tests on the built app           |
+| `pnpm format`   | Format the code                                  |
+| `pnpm verify`   | Run every check, as in a pull request            |
 
-| Folder             | Contents                                                          |
-| ------------------ | ----------------------------------------------------------------- |
-| `client/`          | The app: React, TypeScript, Tailwind CSS and Recharts             |
-| `server/`          | Express server: serves the app, and installs and runs Stockfish   |
-| `shared/`          | Types used by both                                                |
-| `attached_assets/` | Openings database                                                 |
-| `py/`              | Optional script to download a player's games as PGN files         |
-| `bin/`             | Start scripts                                                     |
-| `deploy/`          | Configuration of the live version                                 |
+| Folder             | Contents                                                        |
+| ------------------ | --------------------------------------------------------------- |
+| `e2e/`             | Browser tests                                                   |
+| `client/`          | The app: React, TypeScript, Tailwind CSS and Recharts           |
+| `server/`          | Express server: serves the app, and installs and runs Stockfish |
+| `shared/`          | Types used by both                                              |
+| `attached_assets/` | Openings database                                               |
+| `py/`              | Optional script to download a player's games as PGN files       |
+| `bin/`             | Start scripts                                                   |
+| `deploy/`          | Configuration of the live version                               |
 
 ### Downloading PGN files
 
@@ -115,7 +119,7 @@ python py/download_chess_pgns.py USERNAME
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, please run `pnpm check`, `pnpm lint` and `pnpm test`.
+Every change starts from an issue: [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start and what is checked. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License and credits
 

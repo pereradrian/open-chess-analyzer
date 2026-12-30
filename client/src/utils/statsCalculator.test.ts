@@ -17,7 +17,11 @@ function game(mine: number, theirs: number, result: string): ChessComGame {
 describe("calculateOpponentRatingStats", () => {
   it("groups by the opponent's rating", () => {
     const stats = StatsCalculator.calculateOpponentRatingStats(
-      [game(1500, 1610, "win"), game(1500, 1450, "loss"), game(1500, 1799, "draw")],
+      [
+        game(1500, 1610, "win"),
+        game(1500, 1450, "loss"),
+        game(1500, 1799, "draw"),
+      ],
       "rating"
     );
     expect(stats).toMatchObject([

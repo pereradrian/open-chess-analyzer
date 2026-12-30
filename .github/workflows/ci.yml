@@ -1,0 +1,154 @@
+# Runs on every pull request, and on master after merging
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+# The code of a pull request may come from anyone: it can only read
+permissions:
+  contents: read
+
+# A new push makes the previous run of the same pull request useless
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Format, lint and types
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - &install
+        run: pnpm install --frozen-lockfile
+      # Each one runs even if another failed, to show all the problems at once
+      - run: pnpm format:check
+      - if: ${{ !cancelled() }}
+        run: pnpm lint
+      - if: ${{ !cancelled() }}
+        run: pnpm check
+      - if: ${{ !cancelled() }}
+        run: shellcheck bin/start.sh
+
+  unit:
+    name: Unit tests (Node.js ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version supported, and the one we use
+        node: ["22.13.0", "24"]
+    steps:
+      - *checkout
+      - *pnpm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - *install
+      - run: pnpm test
+      - run: pnpm build
+
+  browser:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chromium
+            projects: --project=chromium --project=phone
+          - browser: firefox
+            projects: --project=firefox
+          - browser: webkit
+            projects: --project=safari
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm test:e2e ${{ matrix.projects }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-report-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  start:
+    name: Start script (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - *checkout
+      # pnpm is not set up on purpose: the script has to install it
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Start the app and wait for it
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cmd //c "bin\start.bat --yes" </dev/null &
+          else
+            ./bin/start.sh --yes </dev/null &
+          fi
+          for _ in {1..120}; do
+            if curl -fsS http://localhost:3000/api/stockfish/status; then exit 0; fi
+            sleep 3
+          done
+          echo "The app did not start" >&2
+          exit 1
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - run: docker build -t open-chess-stats .
+      - name: Check what it serves
+        run: |
+          docker run --rm -d --name app --read-only --tmpfs /tmp -p 8080:5330 open-chess-stats
+          # Until it has started, the connection is cut
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://localhost:8080/
+          curl -fsS http://localhost:8080/sw.js | grep -q "/assets/"
+          curl -fsSI http://localhost:8080/ | grep -i "content-security-policy"
+          # Stockfish must never be available on the public version
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/stockfish/status)" = 404
+
+  # The only check that branch rules need to ask for, whatever changes above
+  passed:
+    name: All checks passed
+    if: always()
+    needs: [code, unit, browser, start, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

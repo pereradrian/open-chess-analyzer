@@ -32,7 +32,9 @@ function connect(): Promise<IDBDatabase> {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       request.result.createObjectStore("players", { keyPath: "id" });
-      request.result.createObjectStore("months", { keyPath: ["playerId", "url"] });
+      request.result.createObjectStore("months", {
+        keyPath: ["playerId", "url"],
+      });
     };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
@@ -55,12 +57,18 @@ function connect(): Promise<IDBDatabase> {
 /** Run one transaction, and wait until it is really saved */
 async function run<T>(
   mode: IDBTransactionMode,
-  action: (players: IDBObjectStore, months: IDBObjectStore) => IDBRequest<T> | void
+  action: (
+    players: IDBObjectStore,
+    months: IDBObjectStore
+  ) => IDBRequest<T> | void
 ): Promise<T> {
   const db = await connect();
   return new Promise<T>((resolve, reject) => {
     const transaction = db.transaction(["players", "months"], mode);
-    const request = action(transaction.objectStore("players"), transaction.objectStore("months"));
+    const request = action(
+      transaction.objectStore("players"),
+      transaction.objectStore("months")
+    );
     transaction.oncomplete = () => resolve(request?.result as T);
     // Also called when there is no space left
     transaction.onabort = () => reject(transaction.error);
@@ -74,13 +82,16 @@ function monthsOf(playerId: string): IDBKeyRange {
 
 /** Every function rejects if the browser does not let the app store data */
 export const gameStore = {
-  listPlayers: () => run<SavedPlayer[]>("readonly", players => players.getAll()),
+  listPlayers: () =>
+    run<SavedPlayer[]>("readonly", players => players.getAll()),
 
   getPlayer: (id: string) =>
     run<SavedPlayer | undefined>("readonly", players => players.get(id)),
 
   getMonths: (playerId: string) =>
-    run<SavedMonth[]>("readonly", (_, months) => months.getAll(monthsOf(playerId))),
+    run<SavedMonth[]>("readonly", (_, months) =>
+      months.getAll(monthsOf(playerId))
+    ),
 
   /** Save a player, with a month that has just been downloaded if there is one */
   save: (player: SavedPlayer, month?: SavedMonth) =>

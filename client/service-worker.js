@@ -15,7 +15,10 @@ self.addEventListener("install", event => {
       cache.addAll(
         FILES.map(
           // Names in assets/ change with their content; check the rest
-          url => new Request(url, { cache: url.startsWith("/assets/") ? "default" : "no-cache" })
+          url =>
+            new Request(url, {
+              cache: url.startsWith("/assets/") ? "default" : "no-cache",
+            })
         )
       )
     )
@@ -49,7 +52,9 @@ async function getPage(request) {
   const saved = await cache.match("/");
   if (!saved) return fetch(request);
   try {
-    const response = await fetch(request, { signal: AbortSignal.timeout(PAGE_TIMEOUT_MS) });
+    const response = await fetch(request, {
+      signal: AbortSignal.timeout(PAGE_TIMEOUT_MS),
+    });
     return response.status < 500 ? response : saved;
   } catch {
     return saved;
