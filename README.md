@@ -1,5 +1,7 @@
 # OpenChessStats
 
+**[Try it live](https://open-chess-analyzer.oddkernel.com)**: enter any Chess.com username, nothing to install. The live version does not include the Stockfish analysis, which runs on your own computer.
+
 Detailed statistics of your whole [Chess.com](https://www.chess.com) history, in your browser. Enter a username and the app downloads the public games and shows:
 
 - Wins, draws and losses by color, and how they change over time
@@ -50,6 +52,13 @@ HOST=0.0.0.0 ./bin/start.sh --no-stockfish
 
 Everything else works the same, because it runs in each visitor's browser. The accuracy section links to this page instead, so they can install the app themselves.
 
+To host it on a server, the `Dockerfile` builds a version with only the static files, without Stockfish:
+
+```bash
+docker build -t open-chess-analyzer .
+docker run --rm -p 8080:5330 open-chess-analyzer
+```
+
 ## Settings
 
 Set these environment variables before starting the app:
@@ -89,6 +98,7 @@ pnpm dev
 | `attached_assets/` | Openings database                                                 |
 | `py/`              | Optional script to download a player's games as PGN files         |
 | `bin/`             | Start scripts                                                     |
+| `deploy/`          | Configuration of the live version                                 |
 
 ### Downloading PGN files
 

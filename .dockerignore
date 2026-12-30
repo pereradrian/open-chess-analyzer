@@ -1,0 +1,12 @@
+# Only what the image needs
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!vite.config.ts
+!tsconfig.json
+!client/
+!server/
+!shared/
+!attached_assets/
+!deploy/nginx.conf

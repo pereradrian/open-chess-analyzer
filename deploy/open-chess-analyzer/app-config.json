@@ -1,0 +1,32 @@
+{
+  "name": "open-chess-analyzer",
+  "target": { "vps": true },
+  "access": { "internal": [], "own_auth": {} },
+  "description": "OpenChessStats: statistics of a player's Chess.com games (static site, without Stockfish).",
+  "code": {
+    "folder": ".",
+    "dockerfile": "Dockerfile",
+    "exclude": ["node_modules", "dist", ".local", "output", "py", "bin", "*.md"],
+    "build_on": "server"
+  },
+  "container": {
+    "internal_port": 5330,
+    "user_uid": 101,
+    "read_only": true,
+    "cpus": 0.5,
+    "memory": "128m",
+    "volumes": [],
+    "files": [],
+    "variables": {},
+    "tunnel_port": null
+  },
+  "secrets": { "file": null },
+  "alerts": {},
+  "publishing": {
+    "domain": "open-chess-analyzer.oddkernel.com",
+    "public_routes": ["*"],
+    "all_public_reviewed": true,
+    "requests_per_minute": 600,
+    "max_request_size": "16KB"
+  }
+}
