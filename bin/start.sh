@@ -41,10 +41,10 @@ confirm() {
   [[ -z "$answer" || "$answer" =~ ^[Yy] ]]
 }
 
-# Vite needs Node.js 22.12 or newer
+# pnpm needs Node.js 22.13 or newer
 node_is_ready() {
   command -v node >/dev/null 2>&1 &&
-    node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)'
+    node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)'
 }
 
 install_node() {
@@ -52,12 +52,12 @@ install_node() {
   case "$(uname -s)" in
     Linux) os=linux ;;
     Darwin) os=darwin ;;
-    *) fail "install Node.js 22.12 or newer from https://nodejs.org" ;;
+    *) fail "install Node.js 22.13 or newer from https://nodejs.org" ;;
   esac
   case "$(uname -m)" in
     x86_64 | amd64) arch=x64 ;;
     aarch64 | arm64) arch=arm64 ;;
-    *) fail "install Node.js 22.12 or newer from https://nodejs.org" ;;
+    *) fail "install Node.js 22.13 or newer from https://nodejs.org" ;;
   esac
   command -v curl >/dev/null 2>&1 || fail "curl is needed to download Node.js"
 
@@ -85,7 +85,7 @@ install_node() {
 }
 
 if ! node_is_ready; then
-  confirm "Node.js 22.12 or newer is needed. Download $NODE_VERSION into this project (about 55 MB)?" ||
+  confirm "Node.js 22.13 or newer is needed. Download $NODE_VERSION into this project (about 55 MB)?" ||
     fail "Node.js is required"
   install_node
   node_is_ready || fail "Node.js could not be installed"

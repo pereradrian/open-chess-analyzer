@@ -12,7 +12,8 @@ const relativeTime = new Intl.RelativeTimeFormat("en", { numeric: "always" });
 export function formatTimeAgo(time: number, now = Date.now()): string {
   const minutes = (now - time) / 60_000;
   for (const [unit, size] of UNITS) {
-    if (minutes >= size) return relativeTime.format(-Math.floor(minutes / size), unit);
+    if (minutes >= size)
+      return relativeTime.format(-Math.floor(minutes / size), unit);
   }
   return "just now";
 }

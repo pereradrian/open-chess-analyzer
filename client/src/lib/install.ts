@@ -8,7 +8,8 @@ interface BeforeInstallPromptEvent extends Event {
 /** How this browser installs the app; null if it cannot, or already did */
 export type InstallMode = "prompt" | "ios" | null;
 
-const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches;
+const isStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches;
 
 // iPads say they are Macs, which have no touch screen
 const isIos = () =>

@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useState } from "react";
 
 /** The text of the page's own stylesheets */
 async function getStyles(): Promise<string> {
-  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+  const links = document.querySelectorAll<HTMLLinkElement>(
+    'link[rel="stylesheet"]'
+  );
   const texts = await Promise.all(
     Array.from(links, async ({ href }) => {
       const response = await fetch(href);
@@ -10,14 +12,17 @@ async function getStyles(): Promise<string> {
       return response.text();
     })
   );
-  return texts.join('\n');
+  return texts.join("\n");
 }
 
 export function usePdfExport() {
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const exportToPdf = async (elementId: string, filename: string = 'chess-analysis.pdf') => {
+  const exportToPdf = async (
+    elementId: string,
+    filename: string = "chess-analysis.pdf"
+  ) => {
     setExporting(true);
     setProgress(0);
 
@@ -28,22 +33,23 @@ export function usePdfExport() {
       }
 
       // Get all sections to export
-      const sections = element.querySelectorAll('[data-pdf-section]');
+      const sections = element.querySelectorAll("[data-pdf-section]");
       const totalSections = sections.length;
 
       if (totalSections === 0) {
-        throw new Error('No sections marked for PDF export found');
+        throw new Error("No sections marked for PDF export found");
       }
 
       // Loaded on demand: most visits do not export
-      const [{ default: html2canvas }, { default: jsPDF }, styles] = await Promise.all([
-        import('html2canvas-pro'),
-        import('jspdf'),
-        getStyles(),
-      ]);
+      const [{ default: html2canvas }, { default: jsPDF }, styles] =
+        await Promise.all([
+          import("html2canvas-pro"),
+          import("jspdf"),
+          getStyles(),
+        ]);
 
       // Create PDF
-      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdf = new jsPDF("p", "mm", "a4");
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
       const margin = 10;
@@ -52,7 +58,7 @@ export function usePdfExport() {
 
       for (let i = 0; i < totalSections; i++) {
         const section = sections[i] as HTMLElement;
-        
+
         // Update progress
         setProgress(((i + 1) / totalSections) * 100);
 
@@ -61,22 +67,24 @@ export function usePdfExport() {
           scale: 2,
           useCORS: true,
           logging: false,
-          backgroundColor: '#ffffff',
+          backgroundColor: "#ffffff",
           // Show scrollable content in full, so the PDF is not cut off
           onclone: (clonedDocument, clonedSection) => {
             // The copy of the page cannot load its stylesheet without a connection
-            const style = clonedDocument.createElement('style');
+            const style = clonedDocument.createElement("style");
             style.textContent = styles;
             clonedDocument.head.append(style);
-            clonedSection.querySelectorAll<HTMLElement>('[data-pdf-expand]').forEach(el => {
-              el.style.maxHeight = 'none';
-              el.style.overflow = 'visible';
-            });
+            clonedSection
+              .querySelectorAll<HTMLElement>("[data-pdf-expand]")
+              .forEach(el => {
+                el.style.maxHeight = "none";
+                el.style.overflow = "visible";
+              });
           },
         });
 
-        const imgData = canvas.toDataURL('image/jpeg', 0.9);
-        const imgWidth = pdfWidth - (margin * 2);
+        const imgData = canvas.toDataURL("image/jpeg", 0.9);
+        const imgWidth = pdfWidth - margin * 2;
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
         // Add new page if not first
@@ -89,15 +97,15 @@ export function usePdfExport() {
         let heightLeft = imgHeight;
         let position = margin;
 
-        pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-        heightLeft -= (pdfHeight - margin * 2);
+        pdf.addImage(imgData, "JPEG", margin, position, imgWidth, imgHeight);
+        heightLeft -= pdfHeight - margin * 2;
 
         // Add additional pages if content is too tall
         while (heightLeft > 0) {
           position = heightLeft - imgHeight + margin;
           pdf.addPage();
-          pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
-          heightLeft -= (pdfHeight - margin * 2);
+          pdf.addImage(imgData, "JPEG", margin, position, imgWidth, imgHeight);
+          heightLeft -= pdfHeight - margin * 2;
         }
       }
 
@@ -105,7 +113,7 @@ export function usePdfExport() {
       pdf.save(filename);
       setProgress(100);
     } catch (error) {
-      console.error('Error exporting to PDF:', error);
+      console.error("Error exporting to PDF:", error);
       throw error;
     } finally {
       setTimeout(() => {

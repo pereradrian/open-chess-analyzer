@@ -39,13 +39,17 @@ export function isMonthComplete(url: string, downloadedAt: number): boolean {
   const match = url.match(/\/(\d{4})\/(\d{2})$/);
   if (!match) return false;
   // Months count from 0 here, so this is the start of the following one
-  return downloadedAt >= Date.UTC(Number(match[1]), Number(match[2]), 1) + DAY_MS;
+  return (
+    downloadedAt >= Date.UTC(Number(match[1]), Number(match[2]), 1) + DAY_MS
+  );
 }
 
 /** The username as the player writes it */
 function findName(id: string, games: ChessComGame[]): string | undefined {
   const last = games.at(-1);
-  return [last?.white.username, last?.black.username].find(name => name?.toLowerCase() === id);
+  return [last?.white.username, last?.black.username].find(
+    name => name?.toLowerCase() === id
+  );
 }
 
 function loadMonth(saved: SavedMonth): LoadedMonth {
@@ -74,13 +78,17 @@ export class PlayerGamesService {
     for (const { player } of Array.from(this.loaded.values())) {
       if (!player.saved) players.set(player.id, player);
     }
-    return Array.from(players.values()).sort((a, b) => a.id.localeCompare(b.id));
+    return Array.from(players.values()).sort((a, b) =>
+      a.id.localeCompare(b.id)
+    );
   }
 
   /** Get the games of a player that was completely downloaded before */
   async open(username: string): Promise<PlayerGames | null> {
     const loaded = await this.load(username.toLowerCase());
-    return loaded && loaded.player.updatedAt !== null ? this.toResult(loaded) : null;
+    return loaded && loaded.player.updatedAt !== null
+      ? this.toResult(loaded)
+      : null;
   }
 
   /**
@@ -97,7 +105,14 @@ export class PlayerGamesService {
     if (isCancelled()) return null;
 
     const loaded: LoadedPlayer = (await this.load(id)) ?? {
-      player: { id, name: username, games: 0, bytes: 0, updatedAt: null, saved: true },
+      player: {
+        id,
+        name: username,
+        games: 0,
+        bytes: 0,
+        updatedAt: null,
+        saved: true,
+      },
       months: new Map(),
     };
     if (isCancelled()) return null;
@@ -108,7 +123,8 @@ export class PlayerGamesService {
     });
 
     for (let i = 0; i < pending.length; i++) {
-      if (i > 0) await new Promise(resolve => setTimeout(resolve, DOWNLOAD_DELAY_MS));
+      if (i > 0)
+        await new Promise(resolve => setTimeout(resolve, DOWNLOAD_DELAY_MS));
       if (isCancelled()) return null;
       const downloadedAt = Date.now();
       const games = await chessComApi.getMonthlyGames(pending[i]);
@@ -157,18 +173,32 @@ export class PlayerGamesService {
     }
   }
 
-  private async addMonth(loaded: LoadedPlayer, url: string, allGames: ChessComGame[], downloadedAt: number) {
+  private async addMonth(
+    loaded: LoadedPlayer,
+    url: string,
+    allGames: ChessComGame[],
+    downloadedAt: number
+  ) {
     // Skip variants (Chess960, etc.), as PgnParser does, and a copy of the
     // moves in another format that the app does not use
     const games = allGames
       .filter(game => game.rules === "chess" && game.pgn)
       .map(game => ({ ...game, tcn: undefined }));
     const text = JSON.stringify(games);
-    const month: SavedMonth = { playerId: loaded.player.id, url, games, bytes: text.length, downloadedAt };
+    const month: SavedMonth = {
+      playerId: loaded.player.id,
+      url,
+      games,
+      bytes: text.length,
+      downloadedAt,
+    };
 
     const previous = loaded.months.get(url);
     const unchanged = previous && JSON.stringify(previous.saved.games) === text;
-    loaded.months.set(url, unchanged ? { ...previous, saved: month } : loadMonth(month));
+    loaded.months.set(
+      url,
+      unchanged ? { ...previous, saved: month } : loadMonth(month)
+    );
 
     const months = Array.from(loaded.months.values());
     loaded.player = {

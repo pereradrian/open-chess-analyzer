@@ -1,25 +1,28 @@
 import StatsBase from "./StatsBase";
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { TotalMatchesStats } from "@/utils/statsCalculator";
 
 const COLORS = {
-  wins: ['#22c55e', '#16a34a', '#15803d', '#166534', '#14532d'],
-  losses: ['#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d'],
-  draws: ['#eab308', '#ca8a04', '#a16207', '#854d0e', '#713f12'],
+  wins: ["#22c55e", "#16a34a", "#15803d", "#166534", "#14532d"],
+  losses: ["#ef4444", "#dc2626", "#b91c1c", "#991b1b", "#7f1d1d"],
+  draws: ["#eab308", "#ca8a04", "#a16207", "#854d0e", "#713f12"],
 };
 
-
-export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStats: TotalMatchesStats} ) {
-
+export default function EndReasonsChart({
+  totalMatchesStats,
+}: {
+  totalMatchesStats: TotalMatchesStats;
+}) {
   const renderPieChart = (data: any[], colors: string[], title: string) => {
     if (data.length === 0) return null;
 
-    const chartData = data.map(item => ({
-      name: item.reason,
-      value: item.count,
-      percentage: item.percentage,
-    }))
-    .sort((a, b) => b.value - a.value);
+    const chartData = data
+      .map(item => ({
+        name: item.reason,
+        value: item.count,
+        percentage: item.percentage,
+      }))
+      .sort((a, b) => b.value - a.value);
 
     return (
       <div>
@@ -31,20 +34,24 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
               <PieChart>
                 <Pie data={chartData} outerRadius="95%" dataKey="value">
                   {chartData.map((entry, index) => (
-                    <Cell key={entry.name} fill={colors[index % colors.length]} />
+                    <Cell
+                      key={entry.name}
+                      fill={colors[index % colors.length]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip
                   allowEscapeViewBox={{ x: true, y: true }}
                   wrapperStyle={{ zIndex: 10 }}
                   contentStyle={{
-                    backgroundColor: 'var(--card)',
-                    border: '1px solid var(--border)'
+                    backgroundColor: "var(--card)",
+                    border: "1px solid var(--border)",
                   }}
-                  itemStyle={{ color: 'var(--foreground)' }}
-                  formatter={(value: number, name: string, entry) =>
-                    [`${value} (${entry.payload.percentage.toFixed(1)}%)`, name]
-                  }
+                  itemStyle={{ color: "var(--foreground)" }}
+                  formatter={(value: number, name: string, entry) => [
+                    `${value} (${entry.payload.percentage.toFixed(1)}%)`,
+                    name,
+                  ]}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -56,7 +63,9 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
                   className="size-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: colors[index % colors.length] }}
                 />
-                <span className="min-w-0 flex-1 first-letter:uppercase">{entry.name}</span>
+                <span className="min-w-0 flex-1 first-letter:uppercase">
+                  {entry.name}
+                </span>
                 <span className="tabular-nums text-muted-foreground">
                   {entry.percentage.toFixed(1)}%
                 </span>
@@ -76,36 +85,42 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
       showResultFilters={true}
     >
       <div className="space-y-8">
-          { /* Global results */}
-          <div>
-            <h3 className="text-sm font-semibold mb-4">Global</h3>
+        {/* Global results */}
+        <div>
+          <h3 className="text-sm font-semibold mb-4">Global</h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { result: 'win', chartColor: COLORS.wins, label: 'Win' },
-                { result: 'draw', chartColor: COLORS.draws, label: 'Draw' },
-                { result: 'loss', chartColor: COLORS.losses, label: 'Loss' },
-              ].map(({ result, chartColor, label }) => {
-                const totalKey = totalMatchesStats.getTotalByResult(result);
-                const percentage = (totalKey / totalMatchesStats.getTotal() * 100.0).toFixed(1);
-                const reasons = totalMatchesStats.getReasonsDataByResult(result);
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { result: "win", chartColor: COLORS.wins, label: "Win" },
+              { result: "draw", chartColor: COLORS.draws, label: "Draw" },
+              { result: "loss", chartColor: COLORS.losses, label: "Loss" },
+            ].map(({ result, chartColor, label }) => {
+              const totalKey = totalMatchesStats.getTotalByResult(result);
+              const percentage = (
+                (totalKey / totalMatchesStats.getTotal()) *
+                100.0
+              ).toFixed(1);
+              const reasons = totalMatchesStats.getReasonsDataByResult(result);
 
-                return (
-                  <div key={`global-${result}`}>
-                    {renderPieChart(
-                      reasons,
-                      chartColor,
-                      `${label}: ${totalKey} (${percentage}%)`
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+              return (
+                <div key={`global-${result}`}>
+                  {renderPieChart(
+                    reasons,
+                    chartColor,
+                    `${label}: ${totalKey} (${percentage}%)`
+                  )}
+                </div>
+              );
+            })}
           </div>
-        { /* Results by color */}
-        {(['white', 'black'] as const).map(color => {
-          const totalMatchesAsColor = totalMatchesStats.getTotalAsColor(color)
-          const totalPercentage = (totalMatchesAsColor / totalMatchesStats.getTotal() * 100).toFixed(1);
+        </div>
+        {/* Results by color */}
+        {(["white", "black"] as const).map(color => {
+          const totalMatchesAsColor = totalMatchesStats.getTotalAsColor(color);
+          const totalPercentage = (
+            (totalMatchesAsColor / totalMatchesStats.getTotal()) *
+            100
+          ).toFixed(1);
 
           return (
             <div key={color}>
@@ -115,13 +130,23 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {[
-                  { result: 'win', chartColor: COLORS.wins, label: 'Win' },
-                  { result: 'draw', chartColor: COLORS.draws, label: 'Draw' },
-                  { result: 'loss', chartColor: COLORS.losses, label: 'Loss' },
+                  { result: "win", chartColor: COLORS.wins, label: "Win" },
+                  { result: "draw", chartColor: COLORS.draws, label: "Draw" },
+                  { result: "loss", chartColor: COLORS.losses, label: "Loss" },
                 ].map(({ result, chartColor, label }) => {
-                  const totalKey = totalMatchesStats.getTotalAsColorByResult(color, result);
-                  const percentage = ((totalKey / totalMatchesAsColor) * 100.0).toFixed(1);
-                  const reasons = totalMatchesStats.getReasonsDataAsColorByResult(color, result);
+                  const totalKey = totalMatchesStats.getTotalAsColorByResult(
+                    color,
+                    result
+                  );
+                  const percentage = (
+                    (totalKey / totalMatchesAsColor) *
+                    100.0
+                  ).toFixed(1);
+                  const reasons =
+                    totalMatchesStats.getReasonsDataAsColorByResult(
+                      color,
+                      result
+                    );
 
                   return (
                     <div key={`${color}-${result}`}>

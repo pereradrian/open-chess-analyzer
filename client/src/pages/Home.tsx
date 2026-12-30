@@ -1,11 +1,25 @@
 import { lazy, Suspense, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Crown, Zap, Clock, Calendar, AlertCircle, Loader2, RefreshCw } from "lucide-react";
+import {
+  Crown,
+  Zap,
+  Clock,
+  Calendar,
+  AlertCircle,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
 import { APP_TITLE, ENABLE_ZIP_UPLOAD } from "@/const";
 import { useGameAnalysis } from "@/hooks/useGameAnalysis";
 import { usePdfExport } from "@/hooks/usePdfExport";
@@ -18,19 +32,29 @@ import SavedPlayers from "@/components/SavedPlayers";
 const GameTypeStats = lazy(() => import("@/components/GameTypeStats"));
 
 const TABS = [
-  { value: 'all', label: 'All', Icon: null },
-  { value: 'bullet', label: 'Bullet', Icon: Zap },
-  { value: 'blitz', label: 'Blitz', Icon: Clock },
-  { value: 'rapid', label: 'Rapid', Icon: Crown },
-  { value: 'daily', label: 'Daily', Icon: Calendar },
+  { value: "all", label: "All", Icon: null },
+  { value: "bullet", label: "Bullet", Icon: Zap },
+  { value: "blitz", label: "Blitz", Icon: Clock },
+  { value: "rapid", label: "Rapid", Icon: Crown },
+  { value: "daily", label: "Daily", Icon: Calendar },
 ] as const;
 
 export default function Home() {
   const [username, setUsername] = useState("");
-  const [loadMode, setLoadMode] = useState<'username' | 'zip'>('username');
+  const [loadMode, setLoadMode] = useState<"username" | "zip">("username");
   const {
-    games, player, players, progress, updating, notice, error,
-    openPlayer, updatePlayer, deleteGames, loadFromZip, getGamesByTimeClass,
+    games,
+    player,
+    players,
+    progress,
+    updating,
+    notice,
+    error,
+    openPlayer,
+    updatePlayer,
+    deleteGames,
+    loadFromZip,
+    getGamesByTimeClass,
   } = useGameAnalysis();
   const { exportToPdf, exporting, progress: exportProgress } = usePdfExport();
 
@@ -39,28 +63,33 @@ export default function Home() {
     await openPlayer(username.trim());
   };
 
-  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    
-    if (!file.name.toLowerCase().endsWith('.zip')) {
-      alert('Please select a ZIP file');
+
+    if (!file.name.toLowerCase().endsWith(".zip")) {
+      alert("Please select a ZIP file");
       return;
     }
-    
+
     await loadFromZip(file);
   };
 
-  const isLoading = progress.stage === 'fetching';
+  const isLoading = progress.stage === "fetching";
   const gamesLoaded = games.length > 0;
 
   const allGames = games;
-  const gamesByTimeClass = useMemo(() => ({
-    bullet: getGamesByTimeClass('bullet'),
-    blitz: getGamesByTimeClass('blitz'),
-    rapid: getGamesByTimeClass('rapid'),
-    daily: getGamesByTimeClass('daily'),
-  }), [getGamesByTimeClass]);
+  const gamesByTimeClass = useMemo(
+    () => ({
+      bullet: getGamesByTimeClass("bullet"),
+      blitz: getGamesByTimeClass("blitz"),
+      rapid: getGamesByTimeClass("rapid"),
+      daily: getGamesByTimeClass("daily"),
+    }),
+    [getGamesByTimeClass]
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -95,15 +124,15 @@ export default function Home() {
             {ENABLE_ZIP_UPLOAD && (
               <div className="flex gap-2 mb-4">
                 <Button
-                  variant={loadMode === 'username' ? 'default' : 'outline'}
-                  onClick={() => setLoadMode('username')}
+                  variant={loadMode === "username" ? "default" : "outline"}
+                  onClick={() => setLoadMode("username")}
                   className="flex-1"
                 >
                   Chess.com username
                 </Button>
                 <Button
-                  variant={loadMode === 'zip' ? 'default' : 'outline'}
-                  onClick={() => setLoadMode('zip')}
+                  variant={loadMode === "zip" ? "default" : "outline"}
+                  onClick={() => setLoadMode("zip")}
                   className="flex-1"
                 >
                   Load ZIP with PGNs
@@ -112,13 +141,15 @@ export default function Home() {
             )}
 
             <div className="grid grid-cols-2 gap-3 mb-4 sm:flex sm:flex-wrap sm:gap-4">
-              {loadMode === 'username' ? (
+              {loadMode === "username" ? (
                 <>
                   <Input
                     placeholder="Chess.com username"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && !isLoading && handleLoadGames()}
+                    onChange={e => setUsername(e.target.value)}
+                    onKeyDown={e =>
+                      e.key === "Enter" && !isLoading && handleLoadGames()
+                    }
                     className="col-span-2 h-11 sm:h-9 sm:flex-1 sm:min-w-48"
                     aria-label="Chess.com username"
                     autoCapitalize="none"
@@ -127,7 +158,7 @@ export default function Home() {
                     enterKeyHint="go"
                     disabled={isLoading}
                   />
-                  <Button 
+                  <Button
                     className="col-span-2 h-11 sm:h-9"
                     onClick={handleLoadGames}
                     disabled={isLoading || !username.trim()}
@@ -151,9 +182,13 @@ export default function Home() {
                     className="col-span-2 sm:flex-1 sm:min-w-48"
                     disabled={isLoading}
                   />
-                  <Button 
+                  <Button
                     className="col-span-2"
-                    onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}
+                    onClick={() =>
+                      document
+                        .querySelector<HTMLInputElement>('input[type="file"]')
+                        ?.click()
+                    }
                     disabled={isLoading}
                   >
                     {isLoading ? (
@@ -168,15 +203,24 @@ export default function Home() {
                 </>
               )}
               {gamesLoaded && (
-                <Button variant="outline" className="h-11 sm:h-9" onClick={() => downloadPgns(games)}>
+                <Button
+                  variant="outline"
+                  className="h-11 sm:h-9"
+                  onClick={() => downloadPgns(games)}
+                >
                   Download PGNs
                 </Button>
               )}
               {gamesLoaded && (
-                <Button 
+                <Button
                   variant="outline"
                   className="h-11 sm:h-9"
-                  onClick={() => exportToPdf('stats-container', `chess-analysis-${player?.name || 'games'}.pdf`)}
+                  onClick={() =>
+                    exportToPdf(
+                      "stats-container",
+                      `chess-analysis-${player?.name || "games"}.pdf`
+                    )
+                  }
                   disabled={exporting}
                 >
                   {exporting ? (
@@ -194,7 +238,7 @@ export default function Home() {
             <SavedPlayers
               players={players}
               currentId={player?.id}
-              onOpen={(name) => {
+              onOpen={name => {
                 setUsername(name);
                 openPlayer(name);
               }}
@@ -205,32 +249,47 @@ export default function Home() {
             {isLoading && (
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">{progress.message}</span>
+                  <span className="text-muted-foreground">
+                    {progress.message}
+                  </span>
                   {progress.totalSteps > 0 && (
                     <span className="text-muted-foreground">
-                      {Math.round((progress.currentStep / progress.totalSteps) * 100)}%
+                      {Math.round(
+                        (progress.currentStep / progress.totalSteps) * 100
+                      )}
+                      %
                     </span>
                   )}
                 </div>
-                <Progress 
-                  value={progress.totalSteps > 0 ? (progress.currentStep / progress.totalSteps) * 100 : 0} 
+                <Progress
+                  value={
+                    progress.totalSteps > 0
+                      ? (progress.currentStep / progress.totalSteps) * 100
+                      : 0
+                  }
                 />
               </div>
             )}
 
             {/* Success Message */}
-            {progress.stage === 'complete' && (
+            {progress.stage === "complete" && (
               <Alert>
                 <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-3">
-                    <span className="text-green-600 dark:text-green-400">✓ {progress.message}</span>
+                    <span className="text-green-600 dark:text-green-400">
+                      ✓ {progress.message}
+                    </span>
                     {player && (
                       <span role="status">
                         {updating
-                          ? 'Checking for new games...'
-                          : [notice, player.updatedAt && `Updated ${formatTimeAgo(player.updatedAt)}`]
+                          ? "Checking for new games..."
+                          : [
+                              notice,
+                              player.updatedAt &&
+                                `Updated ${formatTimeAgo(player.updatedAt)}`,
+                            ]
                               .filter(Boolean)
-                              .join(' · ')}
+                              .join(" · ")}
                       </span>
                     )}
                   </div>
@@ -243,12 +302,13 @@ export default function Home() {
                         onClick={updatePlayer}
                         disabled={updating}
                       >
-                        <RefreshCw className={updating ? 'animate-spin' : ''} />
+                        <RefreshCw className={updating ? "animate-spin" : ""} />
                         Update
                       </Button>
                       {!player.saved && (
                         <span className="w-full">
-                          This browser could not save all the games, so they will be downloaded again next time.
+                          This browser could not save all the games, so they
+                          will be downloaded again next time.
                         </span>
                       )}
                     </>
@@ -269,42 +329,54 @@ export default function Home() {
 
         {/* Tabs Section */}
         {gamesLoaded && (
-          <Suspense fallback={<Loader2 className="w-8 h-8 mx-auto animate-spin" />}>
-          <Tabs defaultValue="all" className="w-full">
-            {/* Stays in view on phones, where the page is long */}
-            <TabsList className="grid h-auto w-full grid-cols-5 max-sm:sticky max-sm:top-2 max-sm:z-20 max-sm:shadow-lg">
-              {TABS.map(({ value, label, Icon }) => (
-                <TabsTrigger key={value} value={value} className="flex-col gap-0 sm:h-7 sm:flex-row sm:gap-1.5">
-                  {Icon && <Icon className="hidden sm:block" />}
-                  {label}
-                  <span className="text-xs font-normal opacity-80 sm:text-sm">
-                    <span className="hidden sm:inline">(</span>
-                    {(value === 'all' ? allGames : gamesByTimeClass[value]).length}
-                    <span className="hidden sm:inline">)</span>
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <Suspense
+            fallback={<Loader2 className="w-8 h-8 mx-auto animate-spin" />}
+          >
+            <Tabs defaultValue="all" className="w-full">
+              {/* Stays in view on phones, where the page is long */}
+              <TabsList className="grid h-auto w-full grid-cols-5 max-sm:sticky max-sm:top-2 max-sm:z-20 max-sm:shadow-lg">
+                {TABS.map(({ value, label, Icon }) => (
+                  <TabsTrigger
+                    key={value}
+                    value={value}
+                    className="flex-col gap-0 sm:h-7 sm:flex-row sm:gap-1.5"
+                  >
+                    {Icon && <Icon className="hidden sm:block" />}
+                    {label}
+                    <span className="text-xs font-normal opacity-80 sm:text-sm">
+                      <span className="hidden sm:inline">(</span>
+                      {
+                        (value === "all" ? allGames : gamesByTimeClass[value])
+                          .length
+                      }
+                      <span className="hidden sm:inline">)</span>
+                    </span>
+                  </TabsTrigger>
+                ))}
+              </TabsList>
 
-            <TabsContent value="all" className="mt-2 sm:mt-4">
-              <GameTypeStats 
-                games={allGames} 
-                timeClass="all"
-              />
-            </TabsContent>
+              <TabsContent value="all" className="mt-2 sm:mt-4">
+                <GameTypeStats games={allGames} timeClass="all" />
+              </TabsContent>
 
-            {(['bullet', 'blitz', 'rapid', 'daily'] as const).map((timeClass) => {
-              const timeClassGames = gamesByTimeClass[timeClass];
-              return (
-                <TabsContent key={timeClass} value={timeClass} className="mt-2 sm:mt-4">
-                  <GameTypeStats 
-                    games={timeClassGames} 
-                    timeClass={timeClass}
-                  />
-                </TabsContent>
-              );
-            })}
-          </Tabs>
+              {(["bullet", "blitz", "rapid", "daily"] as const).map(
+                timeClass => {
+                  const timeClassGames = gamesByTimeClass[timeClass];
+                  return (
+                    <TabsContent
+                      key={timeClass}
+                      value={timeClass}
+                      className="mt-2 sm:mt-4"
+                    >
+                      <GameTypeStats
+                        games={timeClassGames}
+                        timeClass={timeClass}
+                      />
+                    </TabsContent>
+                  );
+                }
+              )}
+            </Tabs>
           </Suspense>
         )}
 
@@ -317,8 +389,8 @@ export default function Home() {
                 Start Your Analysis
               </h3>
               <p className="text-muted-foreground text-center max-w-md">
-                Enter your Chess.com username above to load your games 
-                and see your statistics
+                Enter your Chess.com username above to load your games and see
+                your statistics
               </p>
             </CardContent>
           </Card>

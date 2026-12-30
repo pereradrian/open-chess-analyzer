@@ -25,16 +25,24 @@ const serviceWorker: Plugin = {
   name: "service-worker",
   apply: "build",
   closeBundle() {
-    const source = fs.readFileSync(path.join(root, "client/service-worker.js"), "utf8");
+    const source = fs.readFileSync(
+      path.join(root, "client/service-worker.js"),
+      "utf8"
+    );
     const files = fs
       .readdirSync(outDir, { recursive: true, withFileTypes: true })
-      .filter(file => file.isFile() && !file.name.startsWith(".") && file.name !== "sw.js")
+      .filter(
+        file =>
+          file.isFile() && !file.name.startsWith(".") && file.name !== "sw.js"
+      )
       .map(file => path.join(file.parentPath, file.name))
       .sort();
     if (files.length === 0) return; // The build failed
     // The version changes with any file, so browsers notice every release
     const hash = createHash("sha256").update(source);
-    files.forEach(file => hash.update(file.slice(outDir.length)).update(fs.readFileSync(file)));
+    files.forEach(file =>
+      hash.update(file.slice(outDir.length)).update(fs.readFileSync(file))
+    );
     const urls = files.map(file => {
       const url = "/" + path.relative(outDir, file).split(path.sep).join("/");
       return url === "/index.html" ? "/" : url;

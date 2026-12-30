@@ -34,11 +34,15 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2024, 4, 20) });
   vi.stubGlobal("indexedDB", new IDBFactory());
   vi.spyOn(console, "warn").mockImplementation(() => {});
-  remote = { [OLD]: [game("a"), game("variant", "chess960")], [CURRENT]: [game("b")] };
+  remote = {
+    [OLD]: [game("a"), game("variant", "chess960")],
+    [CURRENT]: [game("b")],
+  };
   requests = [];
   vi.stubGlobal("fetch", async (url: string) => {
     requests.push(url);
-    if (url === `${API}/archives`) return Response.json({ archives: Object.keys(remote) });
+    if (url === `${API}/archives`)
+      return Response.json({ archives: Object.keys(remote) });
     if (remote[url]) return Response.json({ games: remote[url] });
     return new Response(null, { status: 404 });
   });
@@ -58,7 +62,11 @@ describe("PlayerGamesService", () => {
     const page = await openPage();
     const result = await page.open("me");
     expect(result?.games.map(g => g.uuid)).toEqual(["a", "b"]);
-    expect(result?.games[0]).toMatchObject({ hero: "Me", result: "1-0", black: { result: "loss" } });
+    expect(result?.games[0]).toMatchObject({
+      hero: "Me",
+      result: "1-0",
+      black: { result: "loss" },
+    });
     expect(result?.player).toMatchObject({ name: "Me", games: 2, saved: true });
     expect(await page.listPlayers()).toHaveLength(1);
     expect(requests).toEqual([]);
@@ -89,7 +97,9 @@ describe("PlayerGamesService", () => {
 
   it("continues a download that was interrupted", async () => {
     let cancelled = false;
-    const result = await (await openPage()).update("me", {
+    const result = await (
+      await openPage()
+    ).update("me", {
       isCancelled: () => cancelled,
       onProgress: () => (cancelled = true),
     });
@@ -98,7 +108,9 @@ describe("PlayerGamesService", () => {
 
     const page = await openPage();
     expect(await page.open("me")).toBeNull();
-    expect(await page.listPlayers()).toMatchObject([{ id: "me", games: 1, updatedAt: null }]);
+    expect(await page.listPlayers()).toMatchObject([
+      { id: "me", games: 1, updatedAt: null },
+    ]);
     expect((await page.update("me"))?.games).toHaveLength(2);
     expect(downloads()).toEqual([CURRENT]);
   });
@@ -108,7 +120,13 @@ describe("PlayerGamesService", () => {
     await page.update("me");
     const { gameStore } = await import("./gameStore");
     const other = { id: "me2", name: "Me2", games: 1, bytes: 1, updatedAt: 1 };
-    await gameStore.save(other, { playerId: "me2", url: OLD, games: [], bytes: 1, downloadedAt: 1 });
+    await gameStore.save(other, {
+      playerId: "me2",
+      url: OLD,
+      games: [],
+      bytes: 1,
+      downloadedAt: 1,
+    });
 
     await page.deletePlayer("me");
     expect(await gameStore.getMonths("me")).toEqual([]);
@@ -122,7 +140,10 @@ describe("PlayerGamesService", () => {
   it("works without storage", async () => {
     vi.stubGlobal("indexedDB", undefined);
     const page = await openPage();
-    expect((await page.update("me"))?.player).toMatchObject({ games: 2, saved: false });
+    expect((await page.update("me"))?.player).toMatchObject({
+      games: 2,
+      saved: false,
+    });
     expect((await page.open("me"))?.games).toHaveLength(2);
     expect(await page.listPlayers()).toHaveLength(1);
     await page.deletePlayer("me");

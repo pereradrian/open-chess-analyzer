@@ -35,16 +35,22 @@ export default function InstallButton() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Install the app</DialogTitle>
-          <DialogDescription>Add it to your home screen to open it like any other app.</DialogDescription>
+          <DialogDescription>
+            Add it to your home screen to open it like any other app.
+          </DialogDescription>
         </DialogHeader>
         <ol className="space-y-3 text-sm">
           <li className="flex items-center gap-3">
             <Share className="size-5 shrink-0 text-primary" />
-            <span>1. Press <strong>Share</strong> in the browser</span>
+            <span>
+              1. Press <strong>Share</strong> in the browser
+            </span>
           </li>
           <li className="flex items-center gap-3">
             <SquarePlus className="size-5 shrink-0 text-primary" />
-            <span>2. Choose <strong>Add to Home Screen</strong></span>
+            <span>
+              2. Choose <strong>Add to Home Screen</strong>
+            </span>
           </li>
         </ol>
       </DialogContent>

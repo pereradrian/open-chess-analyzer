@@ -2,33 +2,46 @@ import { useState, useMemo, useEffect } from "react";
 import { ChessComGame, OpeningStats } from "@/types/chess";
 import { openingAnalyzer } from "@/services/openingAnalyzer";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 
 interface OpeningsTableProps {
   games: ChessComGame[];
 }
 
-type SortField = 'games' | 'wins' | 'losses' | 'draws' | 'winRate' | 'winLossRate' | 'averageAccuracy';
-type SortDirection = 'asc' | 'desc';
+type SortField =
+  | "games"
+  | "wins"
+  | "losses"
+  | "draws"
+  | "winRate"
+  | "winLossRate"
+  | "averageAccuracy";
+type SortDirection = "asc" | "desc";
 
 // The wide ones do not fit on phones, which show those results under the name
 const COLUMNS: { field: SortField; label: string; wide?: boolean }[] = [
-  { field: 'games', label: 'Games' },
-  { field: 'wins', label: 'Wins', wide: true },
-  { field: 'draws', label: 'Draws', wide: true },
-  { field: 'losses', label: 'Losses', wide: true },
-  { field: 'winRate', label: 'Win %' },
-  { field: 'winLossRate', label: 'Win / loss (%)', wide: true },
-  { field: 'averageAccuracy', label: 'Accuracy' },
+  { field: "games", label: "Games" },
+  { field: "wins", label: "Wins", wide: true },
+  { field: "draws", label: "Draws", wide: true },
+  { field: "losses", label: "Losses", wide: true },
+  { field: "winRate", label: "Win %" },
+  { field: "winLossRate", label: "Win / loss (%)", wide: true },
+  { field: "averageAccuracy", label: "Accuracy" },
 ];
 
 export default function OpeningsTable({ games }: OpeningsTableProps) {
   const [openings, setOpenings] = useState<OpeningStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
-  const [sortField, setSortField] = useState<SortField>('games');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortField, setSortField] = useState<SortField>("games");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
 
   useEffect(() => {
     let cancelled = false;
@@ -37,10 +50,14 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
       setProgress(0);
       try {
         await openingAnalyzer.loadEcoData();
-        const stats = await openingAnalyzer.analyzeOpenings(games, () => cancelled, setProgress);
+        const stats = await openingAnalyzer.analyzeOpenings(
+          games,
+          () => cancelled,
+          setProgress
+        );
         if (stats && !cancelled) setOpenings(stats);
       } catch (error) {
-        console.error('Error loading openings:', error);
+        console.error("Error loading openings:", error);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -61,7 +78,7 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
       if (aValue === undefined) aValue = 0;
       if (bValue === undefined) bValue = 0;
 
-      if (sortDirection === 'asc') {
+      if (sortDirection === "asc") {
         return aValue > bValue ? 1 : -1;
       } else {
         return aValue < bValue ? 1 : -1;
@@ -71,18 +88,20 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
     } else {
       setSortField(field);
-      setSortDirection('desc');
+      setSortDirection("desc");
     }
   };
 
   const SortIcon = ({ field }: { field: SortField }) => {
     if (sortField !== field) {
-      return <ArrowUpDown className="w-3 h-3 ml-0.5 shrink-0 sm:w-4 sm:h-4 sm:ml-1 opacity-30 max-sm:hidden" />;
+      return (
+        <ArrowUpDown className="w-3 h-3 ml-0.5 shrink-0 sm:w-4 sm:h-4 sm:ml-1 opacity-30 max-sm:hidden" />
+      );
     }
-    return sortDirection === 'asc' ? (
+    return sortDirection === "asc" ? (
       <ArrowUp className="w-3 h-3 ml-0.5 shrink-0 sm:w-4 sm:h-4 sm:ml-1 text-primary" />
     ) : (
       <ArrowDown className="w-3 h-3 ml-0.5 shrink-0 sm:w-4 sm:h-4 sm:ml-1 text-primary" />
@@ -94,7 +113,9 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
       <Card>
         <CardHeader>
           <CardTitle>Openings Analysis</CardTitle>
-          <CardDescription>Looking up the opening of each game: {Math.round(progress * 100)}%</CardDescription>
+          <CardDescription>
+            Looking up the opening of each game: {Math.round(progress * 100)}%
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-12">
@@ -133,7 +154,10 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="max-h-[480px] overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--muted-foreground)_transparent]" data-pdf-expand>
+        <div
+          className="max-h-[480px] overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--muted-foreground)_transparent]"
+          data-pdf-expand
+        >
           <table className="w-full text-xs sm:text-sm max-[374px]:text-[11px] max-[374px]:[&_th_button]:px-0.5">
             <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
               <tr>
@@ -143,7 +167,13 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
                   <th
                     key={field}
                     className={cn("p-0", wide && "hidden sm:table-cell")}
-                    aria-sort={sortField !== field ? "none" : sortDirection === "asc" ? "ascending" : "descending"}
+                    aria-sort={
+                      sortField !== field
+                        ? "none"
+                        : sortDirection === "asc"
+                          ? "ascending"
+                          : "descending"
+                    }
                   >
                     <button
                       type="button"
@@ -158,17 +188,31 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
               </tr>
             </thead>
             <tbody>
-              {sortedOpenings.map((opening) => (
-                <tr key={opening.eco} className="border-b border-border/50 hover:bg-muted/30">
-                  <td className="hidden p-2 font-mono text-xs sm:table-cell">{opening.eco}</td>
-                  <td className="py-2 pr-1 max-w-xs sm:p-2 sm:truncate" title={opening.name}>
+              {sortedOpenings.map(opening => (
+                <tr
+                  key={opening.eco}
+                  className="border-b border-border/50 hover:bg-muted/30"
+                >
+                  <td className="hidden p-2 font-mono text-xs sm:table-cell">
+                    {opening.eco}
+                  </td>
+                  <td
+                    className="py-2 pr-1 max-w-xs sm:p-2 sm:truncate"
+                    title={opening.name}
+                  >
                     {opening.name}
                     <div className="mt-0.5 whitespace-nowrap text-muted-foreground sm:hidden">
                       <span className="font-mono">{opening.eco}</span>
                       {" · "}
-                      <span className="text-green-600 dark:text-green-400">{opening.wins}W</span>{" "}
-                      <span className="text-yellow-600 dark:text-yellow-400">{opening.draws}D</span>{" "}
-                      <span className="text-red-600 dark:text-red-400">{opening.losses}L</span>
+                      <span className="text-green-600 dark:text-green-400">
+                        {opening.wins}W
+                      </span>{" "}
+                      <span className="text-yellow-600 dark:text-yellow-400">
+                        {opening.draws}D
+                      </span>{" "}
+                      <span className="text-red-600 dark:text-red-400">
+                        {opening.losses}L
+                      </span>
                     </div>
                   </td>
                   <td className="text-right p-2">{opening.games}</td>
@@ -188,9 +232,9 @@ export default function OpeningsTable({ games }: OpeningsTableProps) {
                     {opening.winLossRate.toFixed(1)}%
                   </td>
                   <td className="text-right p-2">
-                    {opening.averageAccuracy !== undefined 
-                      ? `${opening.averageAccuracy.toFixed(1)}%` 
-                      : '-'}
+                    {opening.averageAccuracy !== undefined
+                      ? `${opening.averageAccuracy.toFixed(1)}%`
+                      : "-"}
                   </td>
                 </tr>
               ))}

@@ -1,10 +1,10 @@
-import { Chess } from 'chess.js';
-import { ChessComGame, OpeningStats } from '@/types/chess';
-import ecoA from '@assets/ecoA.json?url';
-import ecoB from '@assets/ecoB.json?url';
-import ecoC from '@assets/ecoC.json?url';
-import ecoD from '@assets/ecoD.json?url';
-import ecoE from '@assets/ecoE.json?url';
+import { Chess } from "chess.js";
+import { ChessComGame, OpeningStats } from "@/types/chess";
+import ecoA from "@assets/ecoA.json?url";
+import ecoB from "@assets/ecoB.json?url";
+import ecoC from "@assets/ecoC.json?url";
+import ecoD from "@assets/ecoD.json?url";
+import ecoE from "@assets/ecoE.json?url";
 
 interface EcoOpening {
   src: string;
@@ -28,9 +28,9 @@ const MAX_BLOCKING_MS = 30;
 function getOpeningMoves(pgn: string): string[] {
   const moveText = pgn.slice(Math.max(pgn.search(/\n\s*\n/), 0));
   return moveText
-    .replace(/\{[^}]*\}/g, ' ')
+    .replace(/\{[^}]*\}/g, " ")
     .split(/\s+/)
-    .map(token => token.replace(/^\d+\.+/, ''))
+    .map(token => token.replace(/^\d+\.+/, ""))
     .filter(token => token && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))
     .slice(0, MAX_OPENING_PLIES);
 }
@@ -71,24 +71,24 @@ export class OpeningAnalyzer {
    */
   detectOpening(pgn: string): EcoOpening | null {
     const chess = new Chess();
-    
+
     try {
       // Try to find opening by going through moves
       let lastFoundOpening: EcoOpening | null = null;
-      
+
       for (const move of getOpeningMoves(pgn)) {
         chess.move(move);
         const fen = chess.fen();
         const opening = this.findOpening(fen);
-        
+
         if (opening) {
           lastFoundOpening = opening;
         }
       }
-      
+
       return lastFoundOpening;
     } catch (error) {
-      console.error('Error detecting opening:', error);
+      console.error("Error detecting opening:", error);
       return null;
     }
   }
@@ -106,17 +106,24 @@ export class OpeningAnalyzer {
    * Analyze openings from a list of games, pausing regularly to keep the page
    * responsive and report the progress (0 to 1). Returns null if cancelled.
    */
-  async analyzeOpenings(games: ChessComGame[], isCancelled: () => boolean, onProgress: (progress: number) => void): Promise<OpeningStats[] | null> {
-    const openingMap: Record<string, {
-      games: number;
-      wins: number;
-      losses: number;
-      draws: number;
-      totalAccuracy: number;
-      gamesWithAccuracy: number;
-      eco: string;
-      name: string;
-    }> = {};
+  async analyzeOpenings(
+    games: ChessComGame[],
+    isCancelled: () => boolean,
+    onProgress: (progress: number) => void
+  ): Promise<OpeningStats[] | null> {
+    const openingMap: Record<
+      string,
+      {
+        games: number;
+        wins: number;
+        losses: number;
+        draws: number;
+        totalAccuracy: number;
+        gamesWithAccuracy: number;
+        eco: string;
+        name: string;
+      }
+    > = {};
 
     let sliceStart = performance.now();
     for (let index = 0; index < games.length; index++) {
@@ -129,13 +136,16 @@ export class OpeningAnalyzer {
       }
 
       const opening = this.getOpening(game);
-      
+
       if (!opening) continue;
 
       const key = opening.eco;
-      const isWhite = game.white.username.toLowerCase() === game.hero.toLowerCase();
+      const isWhite =
+        game.white.username.toLowerCase() === game.hero.toLowerCase();
       const playerResult = isWhite ? game.white.result : game.black.result;
-      const accuracy = isWhite ? game.accuracies?.white : game.accuracies?.black;
+      const accuracy = isWhite
+        ? game.accuracies?.white
+        : game.accuracies?.black;
 
       if (!openingMap[key]) {
         openingMap[key] = {
@@ -152,9 +162,9 @@ export class OpeningAnalyzer {
 
       openingMap[key].games++;
 
-      if (playerResult === 'win') {
+      if (playerResult === "win") {
         openingMap[key].wins++;
-      } else if (playerResult === 'loss') {
+      } else if (playerResult === "loss") {
         openingMap[key].losses++;
       } else {
         openingMap[key].draws++;
@@ -178,9 +188,10 @@ export class OpeningAnalyzer {
         drawRate: (data.draws / data.games) * 100,
         lossRate: (data.losses / data.games) * 100,
         winLossRate: data.losses == 0 ? 100 : (data.wins / data.losses) * 100,
-        averageAccuracy: data.gamesWithAccuracy > 0 
-          ? data.totalAccuracy / data.gamesWithAccuracy 
-          : undefined,
+        averageAccuracy:
+          data.gamesWithAccuracy > 0
+            ? data.totalAccuracy / data.gamesWithAccuracy
+            : undefined,
       }))
       .sort((a, b) => b.games - a.games);
   }

@@ -27,10 +27,10 @@ call :node_is_ready
 if not errorlevel 1 goto :node_done
 where winget >nul 2>nul
 if errorlevel 1 (
-  echo Install Node.js 22.12 or newer from https://nodejs.org and run this again.
+  echo Install Node.js 22.13 or newer from https://nodejs.org and run this again.
   goto :failed
 )
-call :confirm "Node.js 22.12 or newer is needed. Install it with winget?"
+call :confirm "Node.js 22.13 or newer is needed. Install it with winget?"
 if errorlevel 1 goto :failed
 winget install --exact --id OpenJS.NodeJS.LTS --source winget
 rem The new PATH only reaches new windows, so add Node.js here by hand
@@ -79,7 +79,7 @@ exit /b 0
 :node_is_ready
 where node >nul 2>nul
 if errorlevel 1 exit /b 1
-node -e "const [a, b] = process.versions.node.split('.').map(Number); process.exit(a > 22 || (a === 22 && b >= 12) ? 0 : 1)"
+node -e "const [a, b] = process.versions.node.split('.').map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)"
 exit /b %errorlevel%
 
 rem Ask a question where Enter means yes

@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and what did you expect?
+      description: Screenshots help. Include the Chess.com username only if you do not mind it being public.
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Steps to see it
+      placeholder: |
+        1. Open the app
+        2. ...
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Where?
+      options:
+        - Live version
+        - Installed on my computer
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Device and browser
+      placeholder: Pixel 8, Chrome 143

@@ -12,9 +12,9 @@ const DRAW_RESULTS = new Set([
   "timevsinsufficient",
 ]);
 
-function normalizeResult(result: string): 'win' | 'draw' | 'loss' {
-  if (result === 'win') return 'win';
-  return DRAW_RESULTS.has(result) ? 'draw' : 'loss';
+function normalizeResult(result: string): "win" | "draw" | "loss" {
+  if (result === "win") return "win";
+  return DRAW_RESULTS.has(result) ? "draw" : "loss";
 }
 
 function getPgnHeader(pgn: string, name: string): string | undefined {
@@ -24,24 +24,40 @@ function getPgnHeader(pgn: string, name: string): string | undefined {
 /**
  * Convert a raw API game to the same shape PgnParser produces
  */
-export function normalizeGame(game: ChessComGame, username: string): ChessComGame {
+export function normalizeGame(
+  game: ChessComGame,
+  username: string
+): ChessComGame {
   return {
     ...game,
     hero: username,
     white: { ...game.white, result: normalizeResult(game.white.result) },
     black: { ...game.black, result: normalizeResult(game.black.result) },
-    termination: getPgnHeader(game.pgn, 'Termination') ?? 'unknown',
-    result: getPgnHeader(game.pgn, 'Result') ?? '*',
+    termination: getPgnHeader(game.pgn, "Termination") ?? "unknown",
+    result: getPgnHeader(game.pgn, "Result") ?? "*",
   };
+}
+
+/**
+ * Do not add custom headers: they would trigger a CORS preflight.
+ */
+async function request(url: string): Promise<Response> {
+  try {
+    return await fetch(url);
+  } catch {
+    // The browser does not say why, but there was no answer at all
+    throw new Error(
+      "Could not connect to Chess.com. You can still open the players you have saved."
+    );
+  }
 }
 
 export class ChessComApiService {
   /**
    * chess.com allows cross-origin requests, so no proxy is needed.
-   * Do not add custom headers: they would trigger a CORS preflight.
    */
   private async fetchJson<T>(url: string): Promise<T> {
-    const response = await fetch(url);
+    const response = await request(url);
     if (!response.ok) {
       throw new Error(`Chess.com returned an error (HTTP ${response.status})`);
     }
@@ -53,9 +69,11 @@ export class ChessComApiService {
    */
   async getArchives(username: string): Promise<string[]> {
     const url = `${BASE_URL}/player/${encodeURIComponent(username.toLowerCase())}/games/archives`;
-    const response = await fetch(url);
+    const response = await request(url);
     if (response.status === 404) {
-      throw new Error(`Chess.com user "${username}" not found. Check the spelling.`);
+      throw new Error(
+        `Chess.com user "${username}" not found. Check the spelling.`
+      );
     }
     if (!response.ok) {
       throw new Error(`Chess.com returned an error (HTTP ${response.status})`);

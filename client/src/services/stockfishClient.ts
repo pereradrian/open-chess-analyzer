@@ -116,7 +116,10 @@ class StockfishClient {
     const total = pending.length;
     const abort = new AbortController();
     this.abort = abort;
-    this.update({ run: { done: 0, total, startedAt: Date.now() }, error: null });
+    this.update({
+      run: { done: 0, total, startedAt: Date.now() },
+      error: null,
+    });
 
     const worker = async () => {
       for (;;) {

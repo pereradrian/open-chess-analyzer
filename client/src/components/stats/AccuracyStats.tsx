@@ -10,12 +10,7 @@ import {
 } from "recharts";
 import GitHubLogo from "@/components/GitHubLogo";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { APP_TITLE, REPO_URL } from "@/const";
 import { stockfishClient } from "@/services/stockfishClient";
@@ -74,9 +69,18 @@ export default function AccuracyStats({ games }: { games: ChessComGame[] }) {
                 <th className="text-left p-2">Source</th>
                 <th className="text-right p-2">Games</th>
                 <th className="text-right p-2">Overall</th>
-                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">wins</span></th>
-                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">draws</span></th>
-                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">losses</span></th>
+                <th className="text-right p-2">
+                  <span className="hidden sm:inline">In </span>
+                  <span className="capitalize sm:normal-case">wins</span>
+                </th>
+                <th className="text-right p-2">
+                  <span className="hidden sm:inline">In </span>
+                  <span className="capitalize sm:normal-case">draws</span>
+                </th>
+                <th className="text-right p-2">
+                  <span className="hidden sm:inline">In </span>
+                  <span className="capitalize sm:normal-case">losses</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -172,7 +176,11 @@ function StockfishControls({ games }: { games: ChessComGame[] }) {
           Want the accuracy of all your games? Install {APP_TITLE} on your
           computer and analyze them with Stockfish, for free.
         </p>
-        <Button variant="outline" className="h-11 w-full sm:h-9 sm:w-auto" asChild>
+        <Button
+          variant="outline"
+          className="h-11 w-full sm:h-9 sm:w-auto"
+          asChild
+        >
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             <GitHubLogo className="size-4" />
             Get it on GitHub
@@ -191,7 +199,9 @@ function StockfishControls({ games }: { games: ChessComGame[] }) {
             ? `Downloading Stockfish: ${formatMegabytes(downloadedBytes)} of ${formatMegabytes(downloadSize)}`
             : "Installing Stockfish..."}
         </p>
-        <Progress value={Math.min(100, (downloadedBytes / downloadSize) * 100)} />
+        <Progress
+          value={Math.min(100, (downloadedBytes / downloadSize) * 100)}
+        />
       </div>
     );
   }

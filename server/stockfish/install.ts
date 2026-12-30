@@ -116,7 +116,10 @@ export async function installEngine(
     // Windows 10+ includes a tar that also unpacks zip files
     const tar =
       process.platform === "win32"
-        ? path.join(process.env.SystemRoot ?? "C:\\Windows", "System32\\tar.exe")
+        ? path.join(
+            process.env.SystemRoot ?? "C:\\Windows",
+            "System32\\tar.exe"
+          )
         : "tar";
     await promisify(execFile)(tar, ["-xf", archive, "-C", unpackDir]);
 
