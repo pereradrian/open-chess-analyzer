@@ -78,24 +78,28 @@ Set these environment variables before starting the app:
 
 ## Development
 
-You need Node.js 22.12 or newer and pnpm.
+You need Node.js 22.13 or newer and pnpm.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-| Command      | Use                                              |
-| ------------ | ------------------------------------------------ |
-| `pnpm dev`   | Start the app, reloading when the client changes |
-| `pnpm build` | Build the client and the server into `dist/`     |
-| `pnpm start` | Start the built app                              |
-| `pnpm check` | Check types                                      |
-| `pnpm lint`  | Check code style                                 |
-| `pnpm test`  | Run the tests                                    |
+| Command         | Use                                              |
+| --------------- | ------------------------------------------------ |
+| `pnpm dev`      | Start the app, reloading when the client changes |
+| `pnpm build`    | Build the client and the server into `dist/`     |
+| `pnpm start`    | Start the built app                              |
+| `pnpm check`    | Check types                                      |
+| `pnpm lint`     | Check code style                                 |
+| `pnpm test`     | Run the tests                                    |
+| `pnpm test:e2e` | Run the browser tests on the built app           |
+| `pnpm format`   | Format the code                                  |
+| `pnpm verify`   | Run every check, as in a pull request            |
 
 | Folder             | Contents                                                        |
 | ------------------ | --------------------------------------------------------------- |
+| `e2e/`             | Browser tests                                                   |
 | `client/`          | The app: React, TypeScript, Tailwind CSS and Recharts           |
 | `server/`          | Express server: serves the app, and installs and runs Stockfish |
 | `shared/`          | Types used by both                                              |
@@ -115,7 +119,7 @@ python py/download_chess_pgns.py USERNAME
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening a pull request, please run `pnpm check`, `pnpm lint` and `pnpm test`.
+Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start and what is checked. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License and credits
 

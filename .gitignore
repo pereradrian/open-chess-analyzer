@@ -109,3 +109,7 @@ output
 
 # Programs and data downloaded by the app and the start scripts
 /.local/
+
+# Browser tests
+/playwright-report/
+/test-results/
