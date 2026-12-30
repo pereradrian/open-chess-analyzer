@@ -5,11 +5,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Crown, Zap, Clock, Calendar, AlertCircle, Loader2 } from "lucide-react";
+import { Crown, Zap, Clock, Calendar, AlertCircle, Loader2, RefreshCw } from "lucide-react";
 import { APP_TITLE, ENABLE_ZIP_UPLOAD } from "@/const";
 import { useGameAnalysis } from "@/hooks/useGameAnalysis";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import { downloadPgns } from "@/utils/downloadPgns";
+import { formatTimeAgo } from "@/utils/format";
+import SavedPlayers from "@/components/SavedPlayers";
 
 // Loaded with the first games: the charts are a big part of the app
 const GameTypeStats = lazy(() => import("@/components/GameTypeStats"));
@@ -25,12 +27,15 @@ const TABS = [
 export default function Home() {
   const [username, setUsername] = useState("");
   const [loadMode, setLoadMode] = useState<'username' | 'zip'>('username');
-  const { games, progress, error, loadAndAnalyzeGames, loadFromZip, getGamesByTimeClass } = useGameAnalysis();
+  const {
+    games, player, players, progress, updating, notice, error,
+    openPlayer, updatePlayer, deleteGames, loadFromZip, getGamesByTimeClass,
+  } = useGameAnalysis();
   const { exportToPdf, exporting, progress: exportProgress } = usePdfExport();
 
   const handleLoadGames = async () => {
     if (!username.trim()) return;
-    await loadAndAnalyzeGames(username.trim());
+    await openPlayer(username.trim());
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -167,7 +172,7 @@ export default function Home() {
                 <Button 
                   variant="outline"
                   className="h-11 sm:h-9"
-                  onClick={() => exportToPdf('stats-container', `chess-analysis-${username || 'games'}.pdf`)}
+                  onClick={() => exportToPdf('stats-container', `chess-analysis-${player?.name || 'games'}.pdf`)}
                   disabled={exporting}
                 >
                   {exporting ? (
@@ -181,6 +186,16 @@ export default function Home() {
                 </Button>
               )}
             </div>
+
+            <SavedPlayers
+              players={players}
+              currentId={player?.id}
+              onOpen={(name) => {
+                setUsername(name);
+                openPlayer(name);
+              }}
+              onDelete={deleteGames}
+            />
 
             {/* Progress Bar */}
             {isLoading && (
@@ -202,8 +217,38 @@ export default function Home() {
             {/* Success Message */}
             {progress.stage === 'complete' && (
               <Alert>
-                <AlertDescription className="text-green-600 dark:text-green-400">
-                  ✓ {progress.message}
+                <AlertDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-3">
+                    <span className="text-green-600 dark:text-green-400">✓ {progress.message}</span>
+                    {player && (
+                      <span role="status">
+                        {updating
+                          ? 'Checking for new games...'
+                          : [notice, player.updatedAt && `Updated ${formatTimeAgo(player.updatedAt)}`]
+                              .filter(Boolean)
+                              .join(' · ')}
+                      </span>
+                    )}
+                  </div>
+                  {player && (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="max-sm:h-11"
+                        onClick={updatePlayer}
+                        disabled={updating}
+                      >
+                        <RefreshCw className={updating ? 'animate-spin' : ''} />
+                        Update
+                      </Button>
+                      {!player.saved && (
+                        <span className="w-full">
+                          This browser could not save all the games, so they will be downloaded again next time.
+                        </span>
+                      )}
+                    </>
+                  )}
                 </AlertDescription>
               </Alert>
             )}

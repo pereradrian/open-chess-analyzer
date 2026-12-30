@@ -15,6 +15,8 @@ Everything is available for all your games together or by time control (bullet, 
 
 There is no account and no tracking: your browser gets the games straight from Chess.com's public API, and any analysis runs on your computer.
 
+The games are saved in your browser, so a player you already opened loads at once and only new games are downloaded. You can switch between saved players, and delete them under **Manage**.
+
 ## Getting started
 
 ```bash

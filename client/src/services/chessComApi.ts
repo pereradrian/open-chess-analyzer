@@ -24,7 +24,7 @@ function getPgnHeader(pgn: string, name: string): string | undefined {
 /**
  * Convert a raw API game to the same shape PgnParser produces
  */
-function normalizeGame(game: ChessComGame, username: string): ChessComGame {
+export function normalizeGame(game: ChessComGame, username: string): ChessComGame {
   return {
     ...game,
     hero: username,
@@ -70,67 +70,6 @@ export class ChessComApiService {
   async getMonthlyGames(archiveUrl: string): Promise<ChessComGame[]> {
     const data = await this.fetchJson<GamesResponse>(archiveUrl);
     return data.games;
-  }
-
-  /**
-   * Get all games for a player
-   * This will fetch all monthly archives sequentially to avoid rate limiting
-   */
-  async getAllGames(
-    username: string,
-    onProgress?: (_current: number, _total: number) => void
-  ): Promise<ChessComGame[]> {
-    const archives = await this.getArchives(username);
-    const allGames: ChessComGame[] = [];
-
-    for (let i = 0; i < archives.length; i++) {
-      const archiveUrl = archives[i];
-      
-      // Add delay to avoid rate limiting (serial access is unlimited)
-      if (i > 0) {
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
-
-      const games = await this.getMonthlyGames(archiveUrl);
-      // Skip variants (Chess960, etc.), as PgnParser does
-      for (const game of games) {
-        if (game.rules === 'chess' && game.pgn) {
-          allGames.push(normalizeGame(game, username));
-        }
-      }
-
-      if (onProgress) {
-        onProgress(i + 1, archives.length);
-      }
-    }
-
-    return allGames;
-  }
-
-  /**
-   * Get games filtered by time class
-   */
-  async getGamesByTimeClass(
-    username: string,
-    timeClass: 'bullet' | 'blitz' | 'rapid' | 'daily',
-    onProgress?: (current: number, total: number) => void
-  ): Promise<ChessComGame[]> {
-    const allGames = await this.getAllGames(username, onProgress);
-    return allGames.filter(game => game.time_class === timeClass);
-  }
-
-  /**
-   * Group games by time class
-   */
-  groupGamesByTimeClass(games: ChessComGame[]): Record<string, ChessComGame[]> {
-    return games.reduce((acc, game) => {
-      const timeClass = game.time_class || 'unknown';
-      if (!acc[timeClass]) {
-        acc[timeClass] = [];
-      }
-      acc[timeClass].push(game);
-      return acc;
-    }, {} as Record<string, ChessComGame[]>);
   }
 }
 
