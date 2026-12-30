@@ -39,33 +39,6 @@ export interface GamesResponse {
   games: ChessComGame[];
 }
 
-export interface GameAnalysis {
-  game: ChessComGame;
-  moves: MoveAnalysis[];
-  averageAccuracy: number;
-  blunders: number;
-  mistakes: number;
-  inaccuracies: number;
-  opening?: OpeningInfo;
-}
-
-export interface MoveAnalysis {
-  move: string;
-  evaluation: number; // in centipawns
-  evaluationBefore: number;
-  evaluationAfter: number;
-  centipawnLoss: number;
-  moveNumber: number;
-  color: 'white' | 'black';
-  classification: 'brilliant' | 'great' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder';
-}
-
-export interface OpeningInfo {
-  eco: string;
-  name: string;
-  moves: string;
-}
-
 export interface GameStats {
   total: number;
   wins: number;
@@ -88,14 +61,6 @@ export interface GameStats {
   };
   averageHeroRating: number,
   averageOpponentRating: number,
-}
-
-export interface AccuracyStats {
-  overall: number;
-  inWins: number;
-  inLosses: number;
-  inDraws: number;
-  byMoveNumber: { moveNumber: number; accuracy: number }[];
 }
 
 export interface OpponentRatingStats {

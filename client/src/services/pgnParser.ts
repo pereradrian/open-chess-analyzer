@@ -9,39 +9,12 @@ function skipChessGame(pgnText: string) : boolean {
   return /\[Variant\s+"Chess960"\]/i.test(pgnText) || /\[Variant\s+"FischerRandom"\]/i.test(pgnText)
 }
 
-/**
- * Extract a unique identifier from a PGN text.
- * Example: 2025-10-30_Live_Perrini95_vs_PhantomEagle96
- */
-function extractGameId(pgnText: string): string {
-  const getHeader = (name: string) => {
-    const regex = new RegExp(`\\[${name}\\s+"([^"]+)"\\]`, "i");
-    const match = pgnText.match(regex);
-    return match ? match[1] : null;
-  };
-
-  const date = (getHeader("Date") || "unknown-date").replace(/\./g, "-");
-  const event = (getHeader("Event") || "UnknownEvent").replace(/\s+/g, "");
-  const white = (getHeader("White") || "White").replace(/\s+/g, "");
-  const black = (getHeader("Black") || "Black").replace(/\s+/g, "");
-
-  // Intentar extraer el número de la partida de la URL
-  const link = getHeader("Link");
-  const match = link?.match(/\/game\/(?:live|daily)\/(\d+)/);
-  const gameNumber = match ? match[1] : null;
-
-  return gameNumber
-    ? `${date}_${event}_${white}_vs_${black}_${gameNumber}`
-    : `${date}_${event}_${white}_vs_${black}`;
-}
-
 export class PgnParser {
   /**
    * Parse a single PGN string into a ChessComGame object
    */
   static parsePgn(pgnText: string, fileName:string): ChessComGame | null {
-    const gameId = extractGameId(pgnText)
-    // Revisar si es Chess960
+    // Check whether it is Chess960
     if (skipChessGame(pgnText)) {
       console.warn(`Skipping game.`);
       return null;
@@ -50,7 +23,7 @@ export class PgnParser {
     try {
       const chess = new Chess();
 
-      // Load PGN, capturando errores y mostrando el contenido que falla
+      // Load PGN, catching errors and showing the content that fails
       try {
         chess.loadPgn(pgnText);
       } catch (error) {
@@ -59,19 +32,19 @@ export class PgnParser {
         return null;
       }
 
-      // Extraer headers
+      // Extract headers
       const headers = chess.getHeaders();
-      // Extraer username del nombre del fichero
+      // Extract username from the file name
       const match = fileName.match(/^(.*)_\d{4}_\d{2}\.pgn$/);
       const hero = match ? match[1] : 'Unkwown';
 
-      // Información de jugadores
+      // Player information
       const whitePlayer = headers.White || 'Unknown';
       const blackPlayer = headers.Black || 'Unknown';
       const whiteElo = parseInt(headers.WhiteElo || '1500');
       const blackElo = parseInt(headers.BlackElo || '1500');
 
-      // Resultado
+      // Result
       const result = headers.Result || '*';
       let whiteResult = 'unknown';
       let blackResult = 'unknown';
@@ -86,20 +59,20 @@ export class PgnParser {
         blackResult = 'draw';
       }
 
-      // Control de tiempo
+      // Time control
       const timeControl = headers.TimeControl || '600';
       const timeClass = this.determineTimeClass(timeControl);
 
-      // Fecha
+      // Date
       const date = headers.Date || new Date().toISOString().split('T')[0];
       const endTime = new Date(date).getTime() / 1000;
 
-      // FEN final
+      // Final FEN
       const fen = chess.fen();
 
       const termination = headers.Termination;
 
-      // Crear objeto ChessComGame
+      // Create ChessComGame object
       const game: ChessComGame = {
         white: {
           username: whitePlayer,

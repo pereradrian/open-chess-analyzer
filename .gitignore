@@ -106,3 +106,6 @@ temp/
 *.sqlite3
 output
 /py/env
+
+# Programs and data downloaded by the app and the start scripts
+/.local/

@@ -1,10 +1,10 @@
 import { Chess } from 'chess.js';
 import { ChessComGame, OpeningStats } from '@/types/chess';
-import ecoA from '@assets/ecoA.json';
-import ecoB from '@assets/ecoB.json';
-import ecoC from '@assets/ecoC.json';
-import ecoD from '@assets/ecoD.json';
-import ecoE from '@assets/ecoE.json';
+import ecoA from '@assets/ecoA.json?url';
+import ecoB from '@assets/ecoB.json?url';
+import ecoC from '@assets/ecoC.json?url';
+import ecoD from '@assets/ecoD.json?url';
+import ecoE from '@assets/ecoE.json?url';
 
 interface EcoOpening {
   src: string;
@@ -18,40 +18,51 @@ interface EcoOpening {
   aliases?: Record<string, string>;
 }
 
-export class OpeningAnalyzer {
-  private ecoData: Record<string, EcoOpening> = {};
-  private loaded = false;
+const MAX_OPENING_PLIES = 20;
+// Longest stretch of work before letting the browser update the page
+const MAX_BLOCKING_MS = 30;
 
-  async loadEcoData(): Promise<void> {
-    if (this.loaded) {
-      return;
-    }
-    else {
-      try {
-        this.ecoData = {
-          ...ecoA,
-          ...ecoB,
-          ...ecoC,
-          ...ecoD,
-          ...ecoE,
-        };
-        this.loaded = true;
-      } catch (error) {
-        console.error('Error loading ECO data:', error);
+/**
+ * Get the first moves of a PGN without replaying the whole game
+ */
+function getOpeningMoves(pgn: string): string[] {
+  const moveText = pgn.slice(Math.max(pgn.search(/\n\s*\n/), 0));
+  return moveText
+    .replace(/\{[^}]*\}/g, ' ')
+    .split(/\s+/)
+    .map(token => token.replace(/^\d+\.+/, ''))
+    .filter(token => token && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(token))
+    .slice(0, MAX_OPENING_PLIES);
+}
+
+export class OpeningAnalyzer {
+  private openingCache = new WeakMap<ChessComGame, EcoOpening | null>();
+  private ecoData: Record<string, EcoOpening> = {};
+  private loading: Promise<void> | null = null;
+
+  loadEcoData(): Promise<void> {
+    this.loading ??= Promise.all(
+      [ecoA, ecoB, ecoC, ecoD, ecoE].map(async url => {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+        return response.json();
+      })
+    ).then(
+      files => {
+        this.ecoData = Object.assign({}, ...files);
+      },
+      error => {
+        this.loading = null; // Allow trying again
         throw error;
       }
-    }
+    );
+    return this.loading;
   }
 
   /**
    * Find opening from FEN position
    */
   findOpening(fen: string): EcoOpening | null {
-    if (!this.loaded) {
-      console.warn('ECO data not loaded');
-      return null;
-    }
-
     return this.ecoData[fen] || null;
   }
 
@@ -62,15 +73,11 @@ export class OpeningAnalyzer {
     const chess = new Chess();
     
     try {
-      chess.loadPgn(pgn);
-      const history = chess.history();
-      
       // Try to find opening by going through moves
-      chess.reset();
       let lastFoundOpening: EcoOpening | null = null;
       
-      for (let i = 0; i < Math.min(history.length, 20); i++) {
-        chess.move(history[i]);
+      for (const move of getOpeningMoves(pgn)) {
+        chess.move(move);
         const fen = chess.fen();
         const opening = this.findOpening(fen);
         
@@ -86,10 +93,20 @@ export class OpeningAnalyzer {
     }
   }
 
+  private getOpening(game: ChessComGame): EcoOpening | null {
+    let opening = this.openingCache.get(game);
+    if (opening === undefined) {
+      opening = this.detectOpening(game.pgn);
+      this.openingCache.set(game, opening);
+    }
+    return opening;
+  }
+
   /**
-   * Analyze openings from a list of games
+   * Analyze openings from a list of games, pausing regularly to keep the page
+   * responsive. Returns null if cancelled.
    */
-  analyzeOpenings(games: ChessComGame[], playerUsername: string): OpeningStats[] {
+  async analyzeOpenings(games: ChessComGame[], isCancelled: () => boolean): Promise<OpeningStats[] | null> {
     const openingMap: Record<string, {
       games: number;
       wins: number;
@@ -101,13 +118,20 @@ export class OpeningAnalyzer {
       name: string;
     }> = {};
 
-    games.forEach(game => {
-      const opening = this.detectOpening(game.pgn);
+    let sliceStart = performance.now();
+    for (const game of games) {
+      if (performance.now() - sliceStart > MAX_BLOCKING_MS) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (isCancelled()) return null;
+        sliceStart = performance.now();
+      }
+
+      const opening = this.getOpening(game);
       
-      if (!opening) return;
+      if (!opening) continue;
 
       const key = opening.eco;
-      const isWhite = game.white.username.toLowerCase() === playerUsername.toLowerCase();
+      const isWhite = game.white.username.toLowerCase() === game.hero.toLowerCase();
       const playerResult = isWhite ? game.white.result : game.black.result;
       const accuracy = isWhite ? game.accuracies?.white : game.accuracies?.black;
 
@@ -138,7 +162,7 @@ export class OpeningAnalyzer {
         openingMap[key].totalAccuracy += accuracy;
         openingMap[key].gamesWithAccuracy++;
       }
-    });
+    }
 
     return Object.values(openingMap)
       .map(data => ({

@@ -5,7 +5,7 @@ import react from "eslint-plugin-react";
 import { defineConfig } from "eslint/config";
 
 export default defineConfig([
-  // Config base para JS/TS
+  // Base config for JS/TS
   {
     files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
     languageOptions: {
@@ -17,20 +17,24 @@ export default defineConfig([
     },
     plugins: {
       react,
+      "@typescript-eslint": tseslint.plugin,
     },
     rules: {
       ...js.configs.recommended.rules,
       ...react.configs.flat.recommended.rules,
-      // ✅ Reglas personalizadas útiles
-      "react/react-in-jsx-scope": "off", // ❌ No hace falta importar React
+      // ✅ Useful custom rules
+      "react/react-in-jsx-scope": "off", // ❌ No need to import React
       "react/jsx-uses-react": "off",
-      "no-unused-vars": "warn",
+      // TypeScript already checks these
+      "no-undef": "off",
+      "react/prop-types": "off",
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "warn",
       "no-unreachable": "warn",
-      //"@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
     },
     settings: {
       react: {
-        version: "detect", // Detecta versión automáticamente
+        version: "detect", // Detects the version automatically
       },
     },
   },

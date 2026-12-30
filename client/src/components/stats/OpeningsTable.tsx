@@ -6,34 +6,37 @@ import { ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 
 interface OpeningsTableProps {
   games: ChessComGame[];
-  playerUsername: string;
 }
 
 type SortField = 'games' | 'wins' | 'losses' | 'draws' | 'winRate' | 'winLossRate' | 'averageAccuracy';
 type SortDirection = 'asc' | 'desc';
 
-export default function OpeningsTable({ games, playerUsername }: OpeningsTableProps) {
+export default function OpeningsTable({ games }: OpeningsTableProps) {
   const [openings, setOpenings] = useState<OpeningStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [sortField, setSortField] = useState<SortField>('games');
   const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
 
   useEffect(() => {
+    let cancelled = false;
     const loadOpenings = async () => {
       setLoading(true);
       try {
         await openingAnalyzer.loadEcoData();
-        const stats = openingAnalyzer.analyzeOpenings(games, playerUsername);
-        setOpenings(stats);
+        const stats = await openingAnalyzer.analyzeOpenings(games, () => cancelled);
+        if (stats && !cancelled) setOpenings(stats);
       } catch (error) {
         console.error('Error loading openings:', error);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     loadOpenings();
-  }, [games, playerUsername]);
+    return () => {
+      cancelled = true;
+    };
+  }, [games]);
 
   const sortedOpenings = useMemo(() => {
     return [...openings].sort((a, b) => {
@@ -76,8 +79,8 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Análisis de Aperturas</CardTitle>
-          <CardDescription>Cargando datos de aperturas...</CardDescription>
+          <CardTitle>Openings Analysis</CardTitle>
+          <CardDescription>Loading openings data...</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-12">
@@ -92,8 +95,8 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Análisis de Aperturas</CardTitle>
-          <CardDescription>No se encontraron aperturas reconocidas</CardDescription>
+          <CardTitle>Openings Analysis</CardTitle>
+          <CardDescription>No recognized openings found</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -102,51 +105,59 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Análisis de Aperturas</CardTitle>
+        <CardTitle>Openings Analysis</CardTitle>
         <CardDescription>
-          Estadísticas por apertura según la Enciclopedia de Aperturas de Ajedrez (ECO)
+          Statistics by opening according to the{" "}
+          <a
+            href="https://en.wikipedia.org/wiki/Encyclopaedia_of_Chess_Openings"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            Encyclopaedia of Chess Openings (ECO)
+          </a>
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        <div className="max-h-[480px] overflow-auto [scrollbar-width:thin] [scrollbar-color:var(--muted-foreground)_transparent]" data-pdf-expand>
           <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border">
+            <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
+              <tr>
                 <th className="text-left p-2">ECO</th>
-                <th className="text-left p-2">Nombre</th>
+                <th className="text-left p-2">Name</th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('games')}
                 >
-                  Partidas
+                  Games
                   <SortIcon field="games" />
                 </th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('wins')}
                 >
-                  Victorias
+                  Wins
                   <SortIcon field="wins" />
                 </th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('draws')}
                 >
-                  Tablas
+                  Draws
                   <SortIcon field="draws" />
                 </th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('losses')}
                 >
-                  Derrotas
+                  Losses
                   <SortIcon field="losses" />
                 </th>
                 <th 
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('winRate')}
                 >
-                  % Victoria
+                  Win %
                   <SortIcon field="winRate" />
                 </th>
                 <th 
@@ -160,7 +171,7 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
                   className="text-right p-2 cursor-pointer hover:bg-muted/50"
                   onClick={() => handleSort('averageAccuracy')}
                 >
-                  Precisión
+                  Accuracy
                   <SortIcon field="averageAccuracy" />
                 </th>
               </tr>
@@ -197,13 +208,6 @@ export default function OpeningsTable({ games, playerUsername }: OpeningsTablePr
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div className="mt-4 text-xs text-muted-foreground">
-          <p>
-            Mostrando {sortedOpenings.length} aperturas diferentes. 
-            Haz clic en los encabezados de columna para ordenar.
-          </p>
         </div>
       </CardContent>
     </Card>

@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 export function usePdfExport() {
   const [exporting, setExporting] = useState(false);
@@ -24,6 +22,12 @@ export function usePdfExport() {
         throw new Error('No sections marked for PDF export found');
       }
 
+      // Loaded on demand: most visits do not export
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas-pro'),
+        import('jspdf'),
+      ]);
+
       // Create PDF
       const pdf = new jsPDF('p', 'mm', 'a4');
       const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -44,9 +48,16 @@ export function usePdfExport() {
           useCORS: true,
           logging: false,
           backgroundColor: '#ffffff',
+          // Show scrollable content in full, so the PDF is not cut off
+          onclone: (_document, clonedSection) => {
+            clonedSection.querySelectorAll<HTMLElement>('[data-pdf-expand]').forEach(el => {
+              el.style.maxHeight = 'none';
+              el.style.overflow = 'visible';
+            });
+          },
         });
 
-        const imgData = canvas.toDataURL('image/png');
+        const imgData = canvas.toDataURL('image/jpeg', 0.9);
         const imgWidth = pdfWidth - (margin * 2);
         const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
@@ -60,14 +71,14 @@ export function usePdfExport() {
         let heightLeft = imgHeight;
         let position = margin;
 
-        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+        pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
         heightLeft -= (pdfHeight - margin * 2);
 
         // Add additional pages if content is too tall
         while (heightLeft > 0) {
           position = heightLeft - imgHeight + margin;
           pdf.addPage();
-          pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+          pdf.addImage(imgData, 'JPEG', margin, position, imgWidth, imgHeight);
           heightLeft -= (pdfHeight - margin * 2);
         }
       }

@@ -1,37 +1,42 @@
-import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import fs from "node:fs";
-import path from "path";
-import { defineConfig } from "vite";
+import express from "express";
+import path from "node:path";
+import { defineConfig, type Plugin } from "vite";
+import { createStockfishRouter } from "./server/stockfish/routes.ts";
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin()];
+const root = import.meta.dirname;
+
+/** Serve the same API as server/index.ts while developing */
+const api: Plugin = {
+  name: "api",
+  configureServer(server) {
+    const app = express();
+    app.use("/api/stockfish", createStockfishRouter());
+    server.middlewares.use(app);
+  },
+};
 
 export default defineConfig({
-  plugins,
+  plugins: [react(), tailwindcss(), api],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "client", "src"),
-      "@shared": path.resolve(import.meta.dirname, "shared"),
-      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
+      "@": path.resolve(root, "client", "src"),
+      "@shared": path.resolve(root, "shared"),
+      "@assets": path.resolve(root, "attached_assets"),
     },
   },
-  envDir: path.resolve(import.meta.dirname),
-  root: path.resolve(import.meta.dirname, "client"),
+  envDir: root,
+  root: path.resolve(root, "client"),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: path.resolve(root, "dist/public"),
     emptyOutDir: true,
   },
   server: {
     port: 3000,
-    strictPort: false, // Will find next available port if 3000 is busy
-    host: true,
-    allowedHosts: [
-      "localhost",
-      "127.0.0.1",
-    ],
     fs: {
-      strict: true,
+      // The client also uses files from shared/ and attached_assets/
+      allow: [root],
       deny: ["**/.*"],
     },
   },

@@ -1,0 +1,5 @@
+# Which packages may run install scripts (false = known and not needed)
+allowBuilds:
+  esbuild: true
+  "@tailwindcss/oxide": false
+  core-js: false

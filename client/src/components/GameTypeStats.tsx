@@ -1,24 +1,25 @@
+import { memo } from "react";
 import { ChessComGame } from "@/types/chess";
 import ResultsStats from "./stats/ResultsStats";
 import EndReasonsChart from "./stats/EndReasonsChart";
 import { StatsCalculator } from "@/utils/statsCalculator";
 import OpponentRatingStats from "./stats/OpponentRatingStats";
 import OpeningsTable from "./stats/OpeningsTable";
+import AccuracyStats from "./stats/AccuracyStats";
 import MoveTree from "./stats/MoveTree";
-import { DISPLAY_MOVE_TREE } from '@shared/const';
+import { DISPLAY_MOVE_TREE } from '@/const';
 
 interface GameTypeStatsProps {
   games: ChessComGame[];
-  playerUsername: string;
   timeClass: string;
 }
 
-export default function GameTypeStats({ games, playerUsername, timeClass }: GameTypeStatsProps) {
+function GameTypeStats({ games, timeClass }: GameTypeStatsProps) {
   if (games.length === 0) {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">
-          No hay partidas de tipo {timeClass} para mostrar
+          No {timeClass} games to show
         </p>
       </div>
     );
@@ -38,12 +39,12 @@ export default function GameTypeStats({ games, playerUsername, timeClass }: Game
 
       {/* Opponent Rating Statistics */}
       <div data-pdf-section>
-        <OpponentRatingStats games={games} playerUsername={playerUsername} />
+        <OpponentRatingStats games={games} />
       </div>
 
       {/* Openings Analysis */}
       <div data-pdf-section>
-        <OpeningsTable games={games} playerUsername={playerUsername} />
+        <OpeningsTable games={games} />
       </div>
 
       {/* Move Tree */}
@@ -53,13 +54,13 @@ export default function GameTypeStats({ games, playerUsername, timeClass }: Game
         </div>
       )}
 
-      {/* Placeholder for Accuracy Stats */}
-      <div className="p-8 border-2 border-dashed border-border rounded-lg text-center">
-        <p className="text-muted-foreground">Estadísticas de Precisión</p>
-        <p className="text-xs text-muted-foreground mt-2">
-          (Requiere análisis con Stockfish - Próximamente)
-        </p>
+      {/* Accuracy Statistics */}
+      <div data-pdf-section>
+        <AccuracyStats games={games} />
       </div>
     </div>
   );
 }
+
+// Memoized so typing in the page's inputs does not recompute the statistics
+export default memo(GameTypeStats);

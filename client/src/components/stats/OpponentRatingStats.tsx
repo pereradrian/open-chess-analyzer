@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ChessComGame } from "@/types/chess";
 import { StatsCalculator } from "@/utils/statsCalculator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,45 +7,65 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsive
 
 interface OpponentRatingStatsProps {
   games: ChessComGame[];
-  playerUsername: string;
 }
 
-export default function OpponentRatingStats({ games, playerUsername }: OpponentRatingStatsProps) {
+const MODES = {
+  rating: { button: 'Rating', axis: 'Opponent Rating' },
+  difference: { button: '+/- Difference', axis: 'Opponent rating minus yours' },
+};
+
+export default function OpponentRatingStats({ games }: OpponentRatingStatsProps) {
+  const [mode, setMode] = useState<keyof typeof MODES>('rating');
   const ratingStats = useMemo(() => {
-    return StatsCalculator.calculateOpponentRatingStats(games, playerUsername, 200);
-  }, [games, playerUsername]);
+    return StatsCalculator.calculateOpponentRatingStats(games, mode);
+  }, [games, mode]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Resultados por Rating del Oponente</CardTitle>
+        <CardTitle>Results by Opponent Rating</CardTitle>
         <CardDescription>
-          Rendimiento contra oponentes de diferentes niveles
+          Performance against opponents of different levels
         </CardDescription>
       </CardHeader>
       <CardContent>
+        <div className="flex gap-2 mb-4" role="group" aria-label="Group opponents by">
+          {(Object.keys(MODES) as (keyof typeof MODES)[]).map(key => (
+            <Button
+              key={key}
+              size="sm"
+              variant={mode === key ? 'default' : 'outline'}
+              aria-pressed={mode === key}
+              onClick={() => setMode(key)}
+            >
+              {MODES[key].button}
+            </Button>
+          ))}
+        </div>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart data={ratingStats}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis 
               dataKey="ratingRange" 
-              stroke="hsl(var(--muted-foreground))"
-              label={{ value: 'Rating del Oponente', position: 'insideBottom', offset: -5 }}
+              stroke="var(--muted-foreground)"
+              height={50}
+              label={{ value: MODES[mode].axis, position: 'insideBottom' }}
             />
             <YAxis 
-              stroke="hsl(var(--muted-foreground))"
-              label={{ value: 'Número de Partidas', angle: -90, position: 'insideLeft' }}
+              stroke="var(--muted-foreground)"
+              label={{ value: 'Number of Games', angle: -90, position: 'insideLeft' }}
             />
             <Tooltip 
+              cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
               contentStyle={{ 
-                backgroundColor: 'hsl(var(--card))', 
-                border: '1px solid hsl(var(--border))' 
+                backgroundColor: 'var(--card)', 
+                border: '1px solid var(--border)' 
               }}
             />
             <Legend />
-            <Bar dataKey="wins" stackId="a" fill="rgb(34, 197, 94)" name="Victorias" />
-            <Bar dataKey="draws" stackId="a" fill="rgb(234, 179, 8)" name="Tablas" />
-            <Bar dataKey="losses" stackId="a" fill="rgb(239, 68, 68)" name="Derrotas" />
+            <Bar dataKey="wins" stackId="a" fill="rgb(34, 197, 94)" name="Wins" />
+            <Bar dataKey="draws" stackId="a" fill="rgb(234, 179, 8)" name="Draws" />
+            <Bar dataKey="losses" stackId="a" fill="rgb(239, 68, 68)" name="Losses" />
           </BarChart>
         </ResponsiveContainer>
 
@@ -53,12 +74,12 @@ export default function OpponentRatingStats({ games, playerUsername }: OpponentR
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border">
-                <th className="text-left p-2">Rating</th>
-                <th className="text-right p-2">Partidas</th>
-                <th className="text-right p-2">Victorias</th>
-                <th className="text-right p-2">Tablas</th>
-                <th className="text-right p-2">Derrotas</th>
-                <th className="text-right p-2">% Victoria</th>
+                <th className="text-left p-2">{MODES[mode].axis}</th>
+                <th className="text-right p-2">Games</th>
+                <th className="text-right p-2">Wins</th>
+                <th className="text-right p-2">Draws</th>
+                <th className="text-right p-2">Losses</th>
+                <th className="text-right p-2">Win %</th>
               </tr>
             </thead>
             <tbody>

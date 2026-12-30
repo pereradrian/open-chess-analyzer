@@ -65,7 +65,7 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
           <h4 className="text-sm font-semibold mb-4">Temporal evolution</h4>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={totalMatchesStats.evolutionData.data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis 
                 dataKey="gameNumber" 
                 label={{ value: 'Game number', position: 'insideBottom', offset: -5 }}
@@ -84,8 +84,8 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
               />
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: 'hsl(var(--card))', 
-                  border: '1px solid hsl(var(--border))' 
+                  backgroundColor: 'var(--card)', 
+                  border: '1px solid var(--border)' 
                 }}
                 formatter={(value: number) => value.toFixed(1) + "%"} 
               />
@@ -110,7 +110,7 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
           </ResponsiveContainer>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={totalMatchesStats.evolutionData.data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis 
                 dataKey="gameNumber" 
                 label={{ value: 'Game number', position: 'insideBottom', offset: -5 }}
@@ -130,8 +130,8 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
               />
               <Tooltip 
                 contentStyle={{ 
-                  backgroundColor: 'hsl(var(--card))', 
-                  border: '1px solid hsl(var(--border))' 
+                  backgroundColor: 'var(--card)', 
+                  border: '1px solid var(--border)' 
                 }}
                 formatter={(value: number) => value.toFixed(0)} 
               />

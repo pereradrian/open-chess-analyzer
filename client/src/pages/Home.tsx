@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -6,10 +6,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Crown, Zap, Clock, Calendar, AlertCircle, Loader2 } from "lucide-react";
-import { APP_TITLE } from "@/const";
+import { APP_TITLE, ENABLE_ZIP_UPLOAD } from "@/const";
 import { useGameAnalysis } from "@/hooks/useGameAnalysis";
 import { usePdfExport } from "@/hooks/usePdfExport";
-import GameTypeStats from "@/components/GameTypeStats";
+import { downloadPgns } from "@/utils/downloadPgns";
+
+// Loaded with the first games: the charts are a big part of the app
+const GameTypeStats = lazy(() => import("@/components/GameTypeStats"));
 
 export default function Home() {
   const [username, setUsername] = useState("");
@@ -19,7 +22,7 @@ export default function Home() {
 
   const handleLoadGames = async () => {
     if (!username.trim()) return;
-    await loadAndAnalyzeGames(username.trim(), false);
+    await loadAndAnalyzeGames(username.trim());
   };
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,21 +30,23 @@ export default function Home() {
     if (!file) return;
     
     if (!file.name.toLowerCase().endsWith('.zip')) {
-      alert('Por favor selecciona un archivo ZIP');
+      alert('Please select a ZIP file');
       return;
     }
     
-    await loadFromZip(file, false);
+    await loadFromZip(file);
   };
 
-  const isLoading = progress.stage === 'fetching' || progress.stage === 'analyzing';
+  const isLoading = progress.stage === 'fetching';
   const gamesLoaded = games.length > 0;
 
   const allGames = games;
-  const bulletGames = getGamesByTimeClass('bullet');
-  const blitzGames = getGamesByTimeClass('blitz');
-  const rapidGames = getGamesByTimeClass('rapid');
-  const dailyGames = getGamesByTimeClass('daily');
+  const gamesByTimeClass = useMemo(() => ({
+    bullet: getGamesByTimeClass('bullet'),
+    blitz: getGamesByTimeClass('blitz'),
+    rapid: getGamesByTimeClass('rapid'),
+    daily: getGamesByTimeClass('daily'),
+  }), [getGamesByTimeClass]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -53,7 +58,7 @@ export default function Home() {
             {APP_TITLE}
           </h1>
           <p className="text-muted-foreground mt-2">
-            Analiza tus partidas de Chess.com con Stockfish y obtén estadísticas detalladas
+            Analyze your Chess.com games in depth
           </p>
         </div>
       </header>
@@ -63,39 +68,41 @@ export default function Home() {
         {/* Input Section */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle>Cargar Partidas</CardTitle>
+            <CardTitle>Load Games</CardTitle>
             <CardDescription>
-              Ingresa tu nombre de usuario de Chess.com para analizar tu historial de partidas
+              Enter your Chess.com username to analyze your game history
             </CardDescription>
           </CardHeader>
           <CardContent>
             {/* Mode Selector */}
-            <div className="flex gap-2 mb-4">
-              <Button
-                variant={loadMode === 'username' ? 'default' : 'outline'}
-                onClick={() => setLoadMode('username')}
-                className="flex-1"
-              >
-                Usuario Chess.com
-              </Button>
-              <Button
-                variant={loadMode === 'zip' ? 'default' : 'outline'}
-                onClick={() => setLoadMode('zip')}
-                className="flex-1"
-              >
-                Cargar ZIP con PGNs
-              </Button>
-            </div>
+            {ENABLE_ZIP_UPLOAD && (
+              <div className="flex gap-2 mb-4">
+                <Button
+                  variant={loadMode === 'username' ? 'default' : 'outline'}
+                  onClick={() => setLoadMode('username')}
+                  className="flex-1"
+                >
+                  Chess.com username
+                </Button>
+                <Button
+                  variant={loadMode === 'zip' ? 'default' : 'outline'}
+                  onClick={() => setLoadMode('zip')}
+                  className="flex-1"
+                >
+                  Load ZIP with PGNs
+                </Button>
+              </div>
+            )}
 
-            <div className="flex gap-4 mb-4">
+            <div className="flex flex-wrap gap-4 mb-4">
               {loadMode === 'username' ? (
                 <>
                   <Input
-                    placeholder="Nombre de usuario de Chess.com"
+                    placeholder="Chess.com username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && !isLoading && handleLoadGames()}
-                    className="flex-1"
+                    className="flex-1 min-w-48"
                     disabled={isLoading}
                   />
                   <Button 
@@ -105,10 +112,10 @@ export default function Home() {
                     {isLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Cargando...
+                        Loading...
                       </>
                     ) : (
-                      "Analizar Partidas"
+                      "Analyze Games"
                     )}
                   </Button>
                 </>
@@ -118,7 +125,7 @@ export default function Home() {
                     type="file"
                     accept=".zip"
                     onChange={handleFileUpload}
-                    className="flex-1"
+                    className="flex-1 min-w-48"
                     disabled={isLoading}
                   />
                   <Button 
@@ -128,27 +135,32 @@ export default function Home() {
                     {isLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                        Procesando...
+                        Processing...
                       </>
                     ) : (
-                      "Seleccionar ZIP"
+                      "Select ZIP"
                     )}
                   </Button>
                 </>
               )}
               {gamesLoaded && (
+                <Button variant="outline" onClick={() => downloadPgns(games)}>
+                  Download PGNs
+                </Button>
+              )}
+              {gamesLoaded && (
                 <Button 
                   variant="outline"
-                  onClick={() => exportToPdf('stats-container', `chess-analysis-${username || 'partidas'}.pdf`)}
+                  onClick={() => exportToPdf('stats-container', `chess-analysis-${username || 'games'}.pdf`)}
                   disabled={exporting}
                 >
                   {exporting ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Exportando {exportProgress.toFixed(0)}%
+                      Exporting {exportProgress.toFixed(0)}%
                     </>
                   ) : (
-                    "Exportar a PDF"
+                    "Export to PDF"
                   )}
                 </Button>
               )}
@@ -190,64 +202,50 @@ export default function Home() {
 
         {/* Tabs Section */}
         {gamesLoaded && (
+          <Suspense fallback={<Loader2 className="w-8 h-8 mx-auto animate-spin" />}>
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="all">
-                Todas ({allGames.length})
+                All ({allGames.length})
               </TabsTrigger>
               <TabsTrigger value="bullet">
                 <Zap className="w-4 h-4 mr-2" />
-                Bullet ({bulletGames.length})
+                Bullet ({gamesByTimeClass.bullet.length})
               </TabsTrigger>
               <TabsTrigger value="blitz">
                 <Clock className="w-4 h-4 mr-2" />
-                Blitz ({blitzGames.length})
+                Blitz ({gamesByTimeClass.blitz.length})
               </TabsTrigger>
               <TabsTrigger value="rapid">
                 <Crown className="w-4 h-4 mr-2" />
-                Rapid ({rapidGames.length})
+                Rapid ({gamesByTimeClass.rapid.length})
               </TabsTrigger>
               <TabsTrigger value="daily">
                 <Calendar className="w-4 h-4 mr-2" />
-                Daily ({dailyGames.length})
+                Daily ({gamesByTimeClass.daily.length})
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="all" className="mt-6">
               <GameTypeStats 
                 games={allGames} 
-                playerUsername={username} 
-                timeClass="todas"
+                timeClass="all"
               />
             </TabsContent>
 
-            {['bullet', 'blitz', 'rapid', 'daily'].map((timeClass) => {
-              const timeClassGames = getGamesByTimeClass(timeClass);
-              const icons = {
-                bullet: Zap,
-                blitz: Clock,
-                rapid: Crown,
-                daily: Calendar,
-              };
-              const Icon = icons[timeClass as keyof typeof icons];
-              const titles = {
-                bullet: 'Bullet',
-                blitz: 'Blitz',
-                rapid: 'Rapid',
-                daily: 'Daily',
-              };
-
+            {(['bullet', 'blitz', 'rapid', 'daily'] as const).map((timeClass) => {
+              const timeClassGames = gamesByTimeClass[timeClass];
               return (
                 <TabsContent key={timeClass} value={timeClass} className="mt-6">
                   <GameTypeStats 
                     games={timeClassGames} 
-                    playerUsername={username} 
                     timeClass={timeClass}
                   />
                 </TabsContent>
               );
             })}
           </Tabs>
+          </Suspense>
         )}
 
         {/* Empty State */}
@@ -256,11 +254,11 @@ export default function Home() {
             <CardContent className="flex flex-col items-center justify-center py-16">
               <Crown className="w-16 h-16 text-muted-foreground mb-4" />
               <h3 className="text-xl font-semibold text-foreground mb-2">
-                Comienza tu Análisis
+                Start Your Analysis
               </h3>
               <p className="text-muted-foreground text-center max-w-md">
-                Ingresa tu nombre de usuario de Chess.com arriba para cargar y analizar 
-                todas tus partidas con el motor Stockfish
+                Enter your Chess.com username above to load your games 
+                and see your statistics
               </p>
             </CardContent>
           </Card>

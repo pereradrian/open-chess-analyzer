@@ -1,4 +1,4 @@
-import { ChessComGame, GameStats, AccuracyStats, OpponentRatingStats } from '@/types/chess';
+import { ChessComGame, GameStats, OpponentRatingStats } from '@/types/chess';
 
 export class EvolutionData {
   data: Array<{
@@ -246,118 +246,89 @@ export class TotalMatchesStats {
   }
 }
 
+const MAX_RATING_DIFFERENCE = 300;
+// Most that an established opponent's rating is assumed to change in a game
+const MAX_OPPONENT_CHANGE = 16;
+
+/**
+ * Opponent's rating minus the player's, before each game.
+ *
+ * Chess.com reports ratings after the game. Comparing those would make beaten
+ * opponents look weaker and winners look stronger. The player's previous game
+ * tells how much they gained; the opponent is assumed to have lost the same.
+ */
+function getRatingDifferences(games: ChessComGame[]): Map<ChessComGame, number> {
+  const differences = new Map<ChessComGame, number>();
+  const lastRating = new Map<string, number>();
+  [...games]
+    .sort((a, b) => a.end_time - b.end_time)
+    .forEach(game => {
+      const isWhite = game.white.username.toLowerCase() === game.hero.toLowerCase();
+      const [player, opponent] = isWhite ? [game.white, game.black] : [game.black, game.white];
+      // There is a separate rating for each time control
+      const before = lastRating.get(game.time_class) ?? player.rating;
+      const gained = player.rating - before;
+      const opponentLost = Math.min(MAX_OPPONENT_CHANGE, Math.max(-MAX_OPPONENT_CHANGE, gained));
+      differences.set(game, opponent.rating + opponentLost - before);
+      lastRating.set(game.time_class, player.rating);
+    });
+  return differences;
+}
+
 export class StatsCalculator {
 
   /**
-   * Calculate accuracy statistics from games
-   */
-  static calculateAccuracyStats(games: ChessComGame[], playerUsername: string): AccuracyStats {
-    const stats: AccuracyStats = {
-      overall: 0,
-      inWins: 0,
-      inLosses: 0,
-      inDraws: 0,
-      byMoveNumber: [],
-    };
-
-    let totalAccuracy = 0;
-    let winAccuracy = 0;
-    let lossAccuracy = 0;
-    let drawAccuracy = 0;
-    let winCount = 0;
-    let lossCount = 0;
-    let drawCount = 0;
-    let gamesWithAccuracy = 0;
-
-    games.forEach(game => {
-      const isWhite = game.white.username.toLowerCase() === playerUsername.toLowerCase();
-      const playerResult = isWhite ? game.white.result : game.black.result;
-      const accuracy = isWhite ? game.accuracies?.white : game.accuracies?.black;
-
-      if (accuracy !== undefined) {
-        totalAccuracy += accuracy;
-        gamesWithAccuracy++;
-
-        if (playerResult === 'win') {
-          winAccuracy += accuracy;
-          winCount++;
-        } else if (playerResult === 'checkmated' || playerResult === 'resigned' ||
-          playerResult === 'timeout' || playerResult === 'abandoned') {
-          lossAccuracy += accuracy;
-          lossCount++;
-        } else {
-          drawAccuracy += accuracy;
-          drawCount++;
-        }
-      }
-    });
-
-    if (gamesWithAccuracy > 0) {
-      stats.overall = totalAccuracy / gamesWithAccuracy;
-    }
-    if (winCount > 0) {
-      stats.inWins = winAccuracy / winCount;
-    }
-    if (lossCount > 0) {
-      stats.inLosses = lossAccuracy / lossCount;
-    }
-    if (drawCount > 0) {
-      stats.inDraws = drawAccuracy / drawCount;
-    }
-
-    return stats;
-  }
-
-  /**
-   * Group games by opponent rating ranges
+   * Group games by the opponent's rating, or by how much higher (+) or lower
+   * (-) it was than the player's
    */
   static calculateOpponentRatingStats(
     games: ChessComGame[],
-    playerUsername: string,
-    rangeSize: number = 200
+    mode: 'rating' | 'difference'
   ): OpponentRatingStats[] {
-    const ratingGroups: Record<string, {
-      games: number;
-      wins: number;
-      losses: number;
-      draws: number;
-    }> = {};
+    const rangeSize = mode === 'rating' ? 200 : 50;
+    const differences = mode === 'difference' ? getRatingDifferences(games) : null;
+    const groups = new Map<number, { wins: number; draws: number; losses: number }>();
 
     games.forEach(game => {
-      const isWhite = game.white.username.toLowerCase() === playerUsername.toLowerCase();
-      const opponentRating = isWhite ? game.black.rating : game.white.rating;
-      const playerResult = isWhite ? game.white.result : game.black.result;
+      const isWhite = game.white.username.toLowerCase() === game.hero.toLowerCase();
+      const [player, opponent] = isWhite ? [game.white, game.black] : [game.black, game.white];
 
-      const rangeStart = Math.floor(opponentRating / rangeSize) * rangeSize;
-      const rangeEnd = rangeStart + rangeSize - 1;
-      const rangeKey = `${rangeStart}-${rangeEnd}`;
-
-      if (!ratingGroups[rangeKey]) {
-        ratingGroups[rangeKey] = { games: 0, wins: 0, losses: 0, draws: 0 };
+      let value = opponent.rating;
+      if (differences) {
+        // Big differences are rare: count them together at both ends
+        value = Math.min(
+          MAX_RATING_DIFFERENCE,
+          Math.max(-MAX_RATING_DIFFERENCE - 1, differences.get(game)!)
+        );
       }
+      const start = Math.floor(value / rangeSize) * rangeSize;
 
-      ratingGroups[rangeKey].games++;
-
-      if (playerResult === 'win') {
-        ratingGroups[rangeKey].wins++;
-      } else if (playerResult === 'checkmated' || playerResult === 'resigned' ||
-        playerResult === 'timeout' || playerResult === 'abandoned') {
-        ratingGroups[rangeKey].losses++;
-      } else {
-        ratingGroups[rangeKey].draws++;
-      }
+      const group = groups.get(start) ?? { wins: 0, draws: 0, losses: 0 };
+      groups.set(start, group);
+      if (player.result === 'win') group.wins++;
+      else if (player.result === 'loss') group.losses++;
+      else group.draws++;
     });
 
-    return Object.entries(ratingGroups)
-      .map(([range, data]) => ({
-        ratingRange: range,
-        ...data,
-        winRate: (data.wins / data.games) * 100,
-      }))
-      .sort((a, b) => {
-        const aStart = parseInt(a.ratingRange.split('-')[0]);
-        const bStart = parseInt(b.ratingRange.split('-')[0]);
-        return aStart - bStart;
+    const formatRange = (start: number) => {
+      const end = start + rangeSize - 1;
+      if (mode === 'rating') return `${start}-${end}`;
+      if (start < -MAX_RATING_DIFFERENCE) return `Below -${MAX_RATING_DIFFERENCE}`;
+      if (start >= MAX_RATING_DIFFERENCE) return `+${MAX_RATING_DIFFERENCE} or more`;
+      const withSign = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+      return `${withSign(start)} to ${withSign(end)}`;
+    };
+
+    return Array.from(groups)
+      .sort(([a], [b]) => a - b)
+      .map(([start, group]) => {
+        const total = group.wins + group.draws + group.losses;
+        return {
+          ratingRange: formatRange(start),
+          games: total,
+          ...group,
+          winRate: (group.wins / total) * 100,
+        };
       });
   }
 

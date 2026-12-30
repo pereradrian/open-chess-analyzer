@@ -18,8 +18,8 @@ from tqdm import tqdm
 
 BASE = "https://api.chess.com/pub/player"
 
-# Cambio prudente entre requests para no golpear la API
-REQUEST_TIMEOUT = 15  # segundos
+# Sensible request settings to avoid hammering the API
+REQUEST_TIMEOUT = 15  # seconds
 
 HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -81,13 +81,13 @@ def get_archives(session: requests.Session, username: str) -> List[str]:
 
 def download_archive(session: requests.Session, archive_url: str) -> List[str]:
     """
-    Devuelve lista de PGN strings (una por cada partida) contenidas en el archive_url.
+    Return the list of PGN strings (one per game) contained in archive_url.
     """
     body = get_json(session, archive_url)
     games = body.get("games", [])
     pgns: List[str] = []
     for g in games:
-        # Según la API, el campo 'pgn' contiene la partida en formato PGN
+        # According to the API, the 'pgn' field contains the game in PGN format
         pgn = g.get("pgn")
         if pgn:
             pgns.append(pgn)
@@ -101,7 +101,7 @@ def safe_write_text(path: Path, text: str) -> None:
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Download all chess.com games for a user into PGN(s) and zip them.")
-    parser.add_argument("username", help="Chess.com username (e.g. perrini95)")
+    parser.add_argument("username", help="Chess.com username (e.g. MagnusCarlsen)")
     parser.add_argument("--out", "-o", default="output", help="Output base folder (default: ./output)")
     parser.add_argument("--sleep", type=float, default=0.3, help="Sleep seconds between archive requests (default: 0.3)")
     parser.add_argument("--no-zip", action="store_true", help="Do not compress into a zip (keep folder)")
@@ -123,13 +123,13 @@ def main(argv=None):
 
     print(f"Found {len(archives)} archives for user '{username}'. Downloading...")
 
-    # Barra principal sobre archives
+    # Main progress bar over archives
     total_games_downloaded = 0
     archive_files: List[Path] = []
 
     for archive_url in tqdm(archives, desc="Archives", unit="archive"):
-        # Nombre de archivo: yyyy-mm.pgn extraído de la URL final
-        # normalmente archive_url termina en /YYYY/MM
+        # File name: yyyy-mm.pgn, extracted from the end of the URL
+        # archive_url normally ends in /YYYY/MM
         try:
             parts = archive_url.rstrip("/").split("/")
             file_tag = "_".join(parts[-2:])  # e.g. 2023_07
@@ -138,15 +138,15 @@ def main(argv=None):
 
             pgns = download_archive(session, archive_url)
 
-            # Si no hay partidas, crear archivo vacío o saltar
+            # If there are no games, create an empty file or skip
             if not pgns:
-                # crea un pequeño archivo indicando que no había juegos
+                # create a small file stating that there were no games
                 archive_path.write_text(f"; No games found in {archive_url}\n", encoding="utf-8")
                 archive_files.append(archive_path)
                 time.sleep(args.sleep)
                 continue
 
-            # Escribir todas las partidas como concatenación de PGN
+            # Write all games as concatenated PGN
             with archive_path.open("w", encoding="utf-8") as fh:
                 for pgn in tqdm(pgns, desc=f"  {file_tag}", unit="game", leave=False):
                     fh.write(pgn.strip())
@@ -161,7 +161,7 @@ def main(argv=None):
 
     print(f"\nDownloaded {total_games_downloaded} games into folder: {user_dir}")
 
-    # Crear zip
+    # Create zip
     if not args.no_zip:
         zip_base = out_base / f"{username}_pgns"
         # shutil.make_archive requires str(base_name) and will append .zip

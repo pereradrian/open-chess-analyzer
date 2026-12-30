@@ -53,7 +53,7 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
       .join("path")
       .attr("class", "link")
       .attr("fill", "none")
-      .attr("stroke", "hsl(var(--border))")
+      .attr("stroke", "var(--border)")
       .attr("stroke-opacity", (d: any) => {
         const frequency = d.target.data.attributes?.frequency || 0;
         return 0.2 + frequency * 0.8;
@@ -78,19 +78,19 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         const frequency = d.data.attributes?.frequency || 1;
         return 3 + frequency * 7;
       })
-      .attr("fill", "hsl(var(--primary))")
+      .attr("fill", "var(--primary)")
       .attr("fill-opacity", (d: any) => {
         const frequency = d.data.attributes?.frequency || 0;
         return 0.3 + frequency * 0.7;
       })
-      .attr("stroke", "hsl(var(--primary))")
+      .attr("stroke", "var(--primary)")
       .attr("stroke-width", 2);
 
     node.append("text")
       .attr("dy", "0.31em")
       .attr("x", (d: any) => d.children ? -12 : 12)
       .attr("text-anchor", (d: any) => d.children ? "end" : "start")
-      .attr("fill", "hsl(var(--foreground))")
+      .attr("fill", "var(--foreground)")
       .attr("font-size", (d: any) => {
         const frequency = d.data.attributes?.frequency || 0;
         return 8 + frequency * 4;
@@ -101,7 +101,7 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         return `${move} (${count})`;
       })
       .clone(true).lower()
-      .attr("stroke", "hsl(var(--background))")
+      .attr("stroke", "var(--background)")
       .attr("stroke-width", 3);
 
   }, [treeData]);
@@ -110,8 +110,8 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Árbol de Movimientos</CardTitle>
-          <CardDescription>No hay suficientes datos para mostrar el árbol</CardDescription>
+          <CardTitle>Move Tree</CardTitle>
+          <CardDescription>Not enough data to show the tree</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -120,9 +120,9 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Árbol de Movimientos</CardTitle>
+        <CardTitle>Move Tree</CardTitle>
         <CardDescription>
-          Visualización de las jugadas más frecuentes. El grosor y opacidad indican la frecuencia.
+          Visualization of the most frequent moves. Thickness and opacity indicate frequency.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -131,8 +131,8 @@ export default function MoveTree({ games, maxDepth = 12, minFrequency = 0.05 }: 
         </div>
         <div className="mt-4 text-xs text-muted-foreground">
           <p>
-            Mostrando movimientos con frecuencia mínima de {(minFrequency * 100).toFixed(0)}% 
-            hasta profundidad {maxDepth}.
+            Showing moves with a minimum frequency of {(minFrequency * 100).toFixed(0)}% 
+            up to depth {maxDepth}.
           </p>
         </div>
       </CardContent>

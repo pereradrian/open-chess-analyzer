@@ -1,11 +1,9 @@
 import { useState, useCallback } from 'react';
-import { ChessComGame, GameAnalysis } from '@/types/chess';
+import { ChessComGame } from '@/types/chess';
 import { chessComApi } from '@/services/chessComApi';
-import { stockfishAnalyzer } from '@/services/stockfishAnalyzer';
-import { PgnParser } from '@/services/pgnParser';
 
 export interface AnalysisProgress {
-  stage: 'idle' | 'fetching' | 'analyzing' | 'complete' | 'error';
+  stage: 'idle' | 'fetching' | 'complete' | 'error';
   currentStep: number;
   totalSteps: number;
   message: string;
@@ -13,7 +11,6 @@ export interface AnalysisProgress {
 
 export function useGameAnalysis() {
   const [games, setGames] = useState<ChessComGame[]>([]);
-  const [analyses, setAnalyses] = useState<GameAnalysis[]>([]);
   const [progress, setProgress] = useState<AnalysisProgress>({
     stage: 'idle',
     currentStep: 0,
@@ -22,17 +19,18 @@ export function useGameAnalysis() {
   });
   const [error, setError] = useState<string | null>(null);
 
-  const loadFromZip = useCallback(async (file: File, analyzeWithStockfish: boolean = false) => {
+  const loadFromZip = useCallback(async (file: File) => {
     try {
       setError(null);
       setProgress({
         stage: 'fetching',
         currentStep: 0,
         totalSteps: 0,
-        message: 'Procesando archivo ZIP...',
+        message: 'Processing ZIP file...',
       });
 
       // Parse PGN files from ZIP
+      const { PgnParser } = await import('@/services/pgnParser');
       const fetchedGames = await PgnParser.processZipFile(
         file,
         (current, total) => {
@@ -40,46 +38,21 @@ export function useGameAnalysis() {
             stage: 'fetching',
             currentStep: current,
             totalSteps: total,
-            message: `Procesando archivos PGN: ${current}/${total}`,
+            message: `Processing PGN files: ${current}/${total}`,
           });
         }
       );
 
       setGames(fetchedGames);
 
-      if (analyzeWithStockfish && fetchedGames.length > 0) {
-        setProgress({
-          stage: 'analyzing',
-          currentStep: 0,
-          totalSteps: fetchedGames.length,
-          message: 'Inicializando motor Stockfish...',
-        });
-
-        await stockfishAnalyzer.initialize();
-
-        const gameAnalyses = await stockfishAnalyzer.analyzeGames(
-          fetchedGames,
-          (current, total) => {
-            setProgress({
-              stage: 'analyzing',
-              currentStep: current,
-              totalSteps: total,
-              message: `Analizando partidas: ${current}/${total}`,
-            });
-          }
-        );
-
-        setAnalyses(gameAnalyses);
-      }
-
       setProgress({
         stage: 'complete',
         currentStep: fetchedGames.length,
         totalSteps: fetchedGames.length,
-        message: `${fetchedGames.length} partidas cargadas${analyzeWithStockfish ? ' y analizadas' : ''}`,
+        message: `${fetchedGames.length} games loaded`,
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       setProgress({
         stage: 'error',
@@ -90,14 +63,14 @@ export function useGameAnalysis() {
     }
   }, []);
 
-  const loadAndAnalyzeGames = useCallback(async (username: string, analyzeWithStockfish: boolean = false) => {
+  const loadAndAnalyzeGames = useCallback(async (username: string) => {
     try {
       setError(null);
       setProgress({
         stage: 'fetching',
         currentStep: 0,
         totalSteps: 0,
-        message: 'Obteniendo lista de archivos...',
+        message: 'Fetching archive list...',
       });
 
       // Fetch games from Chess.com
@@ -108,47 +81,21 @@ export function useGameAnalysis() {
             stage: 'fetching',
             currentStep: current,
             totalSteps: total,
-            message: `Descargando partidas: ${current}/${total} archivos`,
+            message: `Downloading games: ${current}/${total} archives`,
           });
         }
       );
 
       setGames(fetchedGames);
 
-      if (analyzeWithStockfish && fetchedGames.length > 0) {
-        setProgress({
-          stage: 'analyzing',
-          currentStep: 0,
-          totalSteps: fetchedGames.length,
-          message: 'Inicializando motor Stockfish...',
-        });
-
-        await stockfishAnalyzer.initialize();
-
-        // Analyze games with Stockfish
-        const gameAnalyses = await stockfishAnalyzer.analyzeGames(
-          fetchedGames,
-          (current, total) => {
-            setProgress({
-              stage: 'analyzing',
-              currentStep: current,
-              totalSteps: total,
-              message: `Analizando partidas: ${current}/${total}`,
-            });
-          }
-        );
-
-        setAnalyses(gameAnalyses);
-      }
-
       setProgress({
         stage: 'complete',
         currentStep: fetchedGames.length,
         totalSteps: fetchedGames.length,
-        message: `${fetchedGames.length} partidas cargadas${analyzeWithStockfish ? ' y analizadas' : ''}`,
+        message: `${fetchedGames.length} games loaded`,
       });
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Error desconocido';
+      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       setProgress({
         stage: 'error',
@@ -166,16 +113,8 @@ export function useGameAnalysis() {
     return games.filter(game => game.time_class === timeClass);
   }, [games]);
 
-  const getAnalysesByTimeClass = useCallback((timeClass: string) => {
-    if (timeClass === 'all') {
-      return analyses;
-    }
-    return analyses.filter(analysis => analysis.game.time_class === timeClass);
-  }, [analyses]);
-
   const reset = useCallback(() => {
     setGames([]);
-    setAnalyses([]);
     setProgress({
       stage: 'idle',
       currentStep: 0,
@@ -187,13 +126,11 @@ export function useGameAnalysis() {
 
   return {
     games,
-    analyses,
     progress,
     error,
     loadAndAnalyzeGames,
     loadFromZip,
     getGamesByTimeClass,
-    getAnalysesByTimeClass,
     reset,
   };
 }

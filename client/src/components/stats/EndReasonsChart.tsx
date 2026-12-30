@@ -43,11 +43,11 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
             </Pie>
             <Tooltip 
               contentStyle={{
-                backgroundColor: 'hsl(var(--card))', 
-                border: '1px solid hsl(var(--border))' 
+                backgroundColor: 'var(--card)', 
+                border: '1px solid var(--border)' 
               }}
-              itemStyle={{ color: 'hsl(var(--foreground))' }}
-              labelStyle={{ color: 'hsl(var(--foreground))' }}
+              itemStyle={{ color: 'var(--foreground)' }}
+              labelStyle={{ color: 'var(--foreground)' }}
               formatter={(value: number, name: string, entry: any) => {
                 const percentage = entry?.payload?.[0]?.payload?.percentage ?? 0;
                 return [`${value} (${percentage.toFixed(1)}%)`, name];
