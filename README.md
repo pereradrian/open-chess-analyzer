@@ -119,7 +119,7 @@ python py/download_chess_pgns.py USERNAME
 
 ## Contributing
 
-Issues and pull requests are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start and what is checked. To report a security problem, see [SECURITY.md](SECURITY.md).
+Every change starts from an issue: [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start and what is checked. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License and credits
 

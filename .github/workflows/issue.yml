@@ -1,0 +1,48 @@
+# Every change starts from an issue: see CONTRIBUTING.md
+name: Issue
+
+on:
+  pull_request:
+    # "edited" is for when the issue is added to the description later
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linked:
+    name: Linked issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Look for the issue this pull request closes
+        # Dependabot opens its own, without an issue
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ github.event.pull_request.html_url }}
+          QUERY: |
+            query ($url: URI!) {
+              resource(url: $url) {
+                ... on PullRequest {
+                  closingIssuesReferences(first: 5) { nodes { url } }
+                }
+              }
+            }
+        run: |
+          # GitHub takes a moment to link the issue after a change
+          for _ in 1 2 3 4; do
+            issues="$(gh api graphql -f url="$URL" -f query="$QUERY" --jq '.data.resource.closingIssuesReferences.nodes[].url')"
+            if [[ -n "$issues" ]]; then
+              echo "Linked to: $issues"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::This pull request has no linked issue. Open one if there is none, and write \"Closes #number\" in the description."
+          exit 1

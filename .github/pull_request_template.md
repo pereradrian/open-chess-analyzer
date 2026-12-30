@@ -1,6 +1,8 @@
-## What changes and why
+Closes #
 
-<!-- If there is an issue, write "Closes #number" -->
+<!-- The number of the issue goes above. If there is none, open it first. -->
+
+## What changes and why
 
 ## How it was tested
 

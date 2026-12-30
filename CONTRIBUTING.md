@@ -14,11 +14,16 @@ The [README](README.md#development) lists the commands and explains what is in e
 
 ## Making a change
 
-1. For anything big, comment on its [issue](https://github.com/pereradrian/open-chess-stats/issues) or open one first, so nobody does the same work twice.
-2. Create a branch from `master`. Without write access, work on a fork.
-3. Make the change, with a test. Calculations go in unit tests next to the code (`*.test.ts`), and what the user does in browser tests (`e2e/`).
-4. Run `pnpm verify`. `pnpm format` fixes the formatting.
-5. Open a pull request. Keep it to one subject: small ones are reviewed sooner.
+Every change starts from an [issue](https://github.com/pereradrian/open-chess-stats/issues), so everybody knows what is being done and why.
+
+1. **Issue.** Look for one, or open it: what is wrong or missing, and when it would be done. If there are several ways to do it, agree on one there before writing code.
+2. **Assign it to yourself**, or comment that you are taking it, so nobody does the same work twice.
+3. **Branch.** Create it from `master` with the number of the issue: `12-compare-accounts`. Without write access, work on a fork.
+4. **Change**, with a test. Calculations go in unit tests next to the code (`*.test.ts`), and what the user does in browser tests (`e2e/`).
+5. **Check it** with `pnpm verify`. `pnpm format` fixes the formatting.
+6. **Pull request.** Write `Closes #12` in its description: the issue is linked, and closes when it is merged. Keep it to that issue. If you find something else on the way, open another one.
+
+A pull request needs all its checks and one approval. Nobody can push to `master` directly.
 
 Commit messages are in English and say what the commit does: "Add a Docker image". Your commit email becomes public; GitHub can [give you a private one](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address).
 
@@ -26,6 +31,7 @@ Commit messages are in English and say what the commit does: "Add a Docker image
 
 Every pull request runs these on GitHub, and needs all of them:
 
+- It is linked to an issue
 - Formatting, code style and types
 - Unit tests, on the oldest Node.js supported and on ours
 - Browser tests in Chromium, on a computer and a phone, in Firefox and in WebKit (Safari)
