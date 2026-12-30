@@ -16,8 +16,8 @@ There is no account and no tracking: your browser gets the games straight from C
 ## Getting started
 
 ```bash
-git clone https://github.com/pereradrian/scrapping-chess-analyzer.git
-cd scrapping-chess-analyzer
+git clone https://github.com/pereradrian/open-chess-analyzer.git
+cd open-chess-analyzer
 ```
 
 On Linux or macOS:
