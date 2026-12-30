@@ -1,5 +1,5 @@
 export const APP_TITLE = "OpenChessStats";
-export const REPO_URL = "https://github.com/pereradrian/open-chess-analyzer";
+export const REPO_URL = "https://github.com/pereradrian/open-chess-stats";
 
 // Features that are switched off for now; set to true to show them again
 /** Load games from a ZIP of PGN files */

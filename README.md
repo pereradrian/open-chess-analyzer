@@ -22,8 +22,8 @@ You can also install it like any other app, on a phone or a computer: press **In
 ## Getting started
 
 ```bash
-git clone https://github.com/pereradrian/open-chess-analyzer.git
-cd open-chess-analyzer
+git clone https://github.com/pereradrian/open-chess-stats.git
+cd open-chess-stats
 ```
 
 On Linux or macOS:
@@ -59,8 +59,8 @@ Everything else works the same, because it runs in each visitor's browser. The a
 To host it on a server, the `Dockerfile` builds a version with only the static files, without Stockfish:
 
 ```bash
-docker build -t open-chess-analyzer .
-docker run --rm -p 8080:5330 open-chess-analyzer
+docker build -t open-chess-stats .
+docker run --rm -p 8080:5330 open-chess-stats
 ```
 
 ## Settings

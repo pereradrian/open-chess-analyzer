@@ -1,8 +1,8 @@
 # The public version of the app: static files served by nginx, without the
 # server and therefore without Stockfish.
 #
-#   docker build -t open-chess-analyzer .
-#   docker run --rm -p 8080:5330 open-chess-analyzer
+#   docker build -t open-chess-stats .
+#   docker run --rm -p 8080:5330 open-chess-stats
 FROM node:24-alpine AS build
 WORKDIR /app
 RUN npm install --global --no-update-notifier pnpm@11.24.0
