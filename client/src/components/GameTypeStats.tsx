@@ -26,7 +26,7 @@ function GameTypeStats({ games, timeClass }: GameTypeStatsProps) {
   }
   const totalMatchesStats = StatsCalculator.calculateEndReasons(games);
   return (
-    <div className="space-y-6" id="stats-container">
+    <div className="space-y-4 sm:space-y-6" id="stats-container">
       {/* Results Statistics */}
       <div data-pdf-section>
         <ResultsStats totalMatchesStats={totalMatchesStats} />

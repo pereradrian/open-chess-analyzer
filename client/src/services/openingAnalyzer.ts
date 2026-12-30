@@ -104,9 +104,9 @@ export class OpeningAnalyzer {
 
   /**
    * Analyze openings from a list of games, pausing regularly to keep the page
-   * responsive. Returns null if cancelled.
+   * responsive and report the progress (0 to 1). Returns null if cancelled.
    */
-  async analyzeOpenings(games: ChessComGame[], isCancelled: () => boolean): Promise<OpeningStats[] | null> {
+  async analyzeOpenings(games: ChessComGame[], isCancelled: () => boolean, onProgress: (progress: number) => void): Promise<OpeningStats[] | null> {
     const openingMap: Record<string, {
       games: number;
       wins: number;
@@ -119,10 +119,12 @@ export class OpeningAnalyzer {
     }> = {};
 
     let sliceStart = performance.now();
-    for (const game of games) {
+    for (let index = 0; index < games.length; index++) {
+      const game = games[index];
       if (performance.now() - sliceStart > MAX_BLOCKING_MS) {
         await new Promise(resolve => setTimeout(resolve, 0));
         if (isCancelled()) return null;
+        onProgress(index / games.length);
         sliceStart = performance.now();
       }
 

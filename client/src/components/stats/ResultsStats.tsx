@@ -1,11 +1,23 @@
 import { TotalMatchesStats } from "@/utils/statsCalculator";
 import StatsBase from "./StatsBase";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useIsMobile } from "@/hooks/useMobile";
 
+
+/** Round values covering the whole range, evenly spaced */
+function getTicks(min: number, max: number): number[] {
+  const step = [5, 10, 20, 50, 100, 200, 500].find(size => (max - min) / size <= 6) ?? 1000;
+  const first = Math.floor(min / step);
+  const count = Math.max(Math.ceil(max / step) - first, 1);
+  return Array.from({ length: count + 1 }, (_, index) => (first + index) * step);
+}
 
 export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: TotalMatchesStats} ) {
-  const domainWinRatePadding = 0.05;
-  const domainRatingPadding = 0.01;
+  const isMobile = useIsMobile();
+  const chartHeight = isMobile ? 240 : 300;
+  const { data, minRate, maxRate, minRating, maxRating } = totalMatchesStats.evolutionData;
+  const rateTicks = getTicks(minRate, maxRate);
+  const ratingTicks = getTicks(minRating, maxRating);
   return (
     <StatsBase
       title="Global results"
@@ -15,24 +27,24 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
     >
       <div className="space-y-6">
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           {
             [
               {
                 key: 'win',
-                classNameParent: "p-4 bg-green-500/10 border border-green-500/20 rounded-lg",
-                classNameChild: "text-3xl font-bold text-green-600 dark:text-green-400",
+                classNameParent: "p-2.5 sm:p-4 bg-green-500/10 border border-green-500/20 rounded-lg",
+                classNameChild: "text-2xl sm:text-3xl font-bold text-green-600 dark:text-green-400",
                 label: 'Win' },
               { 
                 key: 'draw',
-                classNameParent: "p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg",
-                classNameChild: "text-3xl font-bold text-yellow-600 dark:text-yellow-400",
+                classNameParent: "p-2.5 sm:p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-lg",
+                classNameChild: "text-2xl sm:text-3xl font-bold text-yellow-600 dark:text-yellow-400",
                 label: 'Draw'
               },
               { 
                 key: 'loss',
-                classNameParent: "p-4 bg-red-500/10 border border-red-500/20 rounded-lg",
-                classNameChild: "text-3xl font-bold text-red-600 dark:text-red-400",
+                classNameParent: "p-2.5 sm:p-4 bg-red-500/10 border border-red-500/20 rounded-lg",
+                classNameChild: "text-2xl sm:text-3xl font-bold text-red-600 dark:text-red-400",
                 label: 'Loss'
               },
             ].map(({ key, classNameParent, classNameChild, label }) => {
@@ -43,13 +55,15 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
                 <div className={classNameChild}>
                   {totalMatchesStats.getTotalByResult(key)}
                 </div>
-                <div className="text-sm text-muted-foreground mt-2">
-                  {(totalMatchesStats.getRateByResult(key) * 100.0).toFixed(1)} % of total
+                <div className="text-sm text-muted-foreground sm:mt-2">
+                  {(totalMatchesStats.getRateByResult(key) * 100.0).toFixed(1)}%
+                  <span className="hidden sm:inline"> of total</span>
                 </div>
                 {
                   (['white', 'black'] as const).map(color => {
                     return <div key={`${color}-${key}`} className="text-xs text-muted-foreground mt-1">
-                    {color}: {totalMatchesStats.getTotalAsColorByResult(color, key)} ({(totalMatchesStats.getRateAsColorByResult(color, key) * 100).toFixed(1)}%)
+                    <span className="capitalize">{color}</span>: {totalMatchesStats.getTotalAsColorByResult(color, key)}{" "}
+                    <span className="whitespace-nowrap">({(totalMatchesStats.getRateAsColorByResult(color, key) * 100).toFixed(1)}%)</span>
                   </div>
                   })
                 }
@@ -62,25 +76,29 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
 
         {/* Evolution Chart */}
         <div>
-          <h4 className="text-sm font-semibold mb-4">Temporal evolution</h4>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={totalMatchesStats.evolutionData.data}>
+          <h4 className="text-sm font-semibold mb-4">Win and loss rate over time (%)</h4>
+          <ResponsiveContainer width="100%" height={chartHeight}>
+            <LineChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis 
                 dataKey="gameNumber" 
-                label={{ value: 'Game number', position: 'insideBottom', offset: -5 }}
-                tick={{ fill: "rgb(128, 128, 128)" }}
-                stroke="rgb(128, 128, 128)"
+                label={{ value: 'Game number', position: 'insideBottom' }}
+                height={50}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                stroke="var(--muted-foreground)"
               />
               <YAxis 
-                label={{ value: 'Percentage (%)', angle: -90, position: 'insideLeft' }}
+                width={isMobile ? 36 : 60}
+                label={isMobile ? undefined : { value: 'Percentage (%)', angle: -90, position: 'insideLeft' }}
                 tickFormatter={(value) => value.toFixed(0)}
                 domain={[
-                  totalMatchesStats.evolutionData.minRate * (1.0 - domainWinRatePadding),
-                  totalMatchesStats.evolutionData.maxRate * (1.0 + domainWinRatePadding)
+                  rateTicks[0],
+                  rateTicks[rateTicks.length - 1]
                 ]}
-                tick={{ fill: "rgb(128, 128, 128)" }}
-                stroke="rgb(128, 128, 128)"
+                ticks={rateTicks}
+                interval={0}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                stroke="var(--muted-foreground)"
               />
               <Tooltip 
                 contentStyle={{ 
@@ -89,7 +107,7 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
                 }}
                 formatter={(value: number) => value.toFixed(1) + "%"} 
               />
-              <Legend />
+              <Legend wrapperStyle={{ fontSize: 14 }} />
                 <Line 
                   type="monotone" 
                   dataKey="winRate" 
@@ -108,25 +126,32 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
                 />
             </LineChart>
           </ResponsiveContainer>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={totalMatchesStats.evolutionData.data}>
+        </div>
+        <div>
+          <h4 className="text-sm font-semibold mb-4">Rating over time</h4>
+          <ResponsiveContainer width="100%" height={chartHeight}>
+            <LineChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis 
                 dataKey="gameNumber" 
-                label={{ value: 'Game number', position: 'insideBottom', offset: -5 }}
+                label={{ value: 'Game number', position: 'insideBottom' }}
+                height={50}
                 tickFormatter={(value) => value.toFixed(0)}
-                tick={{ fill: "rgb(128, 128, 128)" }}
-                stroke="rgb(128, 128, 128)"
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                stroke="var(--muted-foreground)"
               />
               <YAxis 
-                label={{ value: 'Rating (ELO)', angle: -90, position: 'insideLeft' }}
+                width={isMobile ? 36 : 60}
+                label={isMobile ? undefined : { value: 'Rating (ELO)', angle: -90, position: 'insideLeft' }}
                 domain={[
-                  totalMatchesStats.evolutionData.minRating * (1.0 - domainRatingPadding),
-                  totalMatchesStats.evolutionData.maxRating * (1.0 + domainRatingPadding)
+                  ratingTicks[0],
+                  ratingTicks[ratingTicks.length - 1]
                 ]}
+                ticks={ratingTicks}
+                interval={0}
                 tickFormatter={(value) => value.toFixed(0)}
-                tick={{ fill: "rgb(128, 128, 128)" }}
-                stroke="rgb(128, 128, 128)"
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                stroke="var(--muted-foreground)"
               />
               <Tooltip 
                 contentStyle={{ 
@@ -135,7 +160,7 @@ export default function ResultsStats( {totalMatchesStats} : {totalMatchesStats: 
                 }}
                 formatter={(value: number) => value.toFixed(0)} 
               />
-              <Legend />
+              <Legend wrapperStyle={{ fontSize: 14 }} />
                 <Line 
                   type="monotone" 
                   dataKey="averageHeroRating" 

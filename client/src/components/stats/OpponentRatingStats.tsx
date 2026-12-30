@@ -4,6 +4,7 @@ import { ChessComGame } from "@/types/chess";
 import { StatsCalculator } from "@/utils/statsCalculator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { useIsMobile } from "@/hooks/useMobile";
 
 interface OpponentRatingStatsProps {
   games: ChessComGame[];
@@ -15,6 +16,7 @@ const MODES = {
 };
 
 export default function OpponentRatingStats({ games }: OpponentRatingStatsProps) {
+  const isMobile = useIsMobile();
   const [mode, setMode] = useState<keyof typeof MODES>('rating');
   const ratingStats = useMemo(() => {
     return StatsCalculator.calculateOpponentRatingStats(games, mode);
@@ -34,6 +36,7 @@ export default function OpponentRatingStats({ games }: OpponentRatingStatsProps)
             <Button
               key={key}
               size="sm"
+              className="h-10 flex-1 sm:h-8 sm:flex-none"
               variant={mode === key ? 'default' : 'outline'}
               aria-pressed={mode === key}
               onClick={() => setMode(key)}
@@ -42,18 +45,21 @@ export default function OpponentRatingStats({ games }: OpponentRatingStatsProps)
             </Button>
           ))}
         </div>
-        <ResponsiveContainer width="100%" height={400}>
+        <ResponsiveContainer width="100%" height={isMobile ? 280 : 400}>
           <BarChart data={ratingStats}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis 
               dataKey="ratingRange" 
               stroke="var(--muted-foreground)"
+              tick={{ fontSize: 12 }}
               height={50}
               label={{ value: MODES[mode].axis, position: 'insideBottom' }}
             />
             <YAxis 
               stroke="var(--muted-foreground)"
-              label={{ value: 'Number of Games', angle: -90, position: 'insideLeft' }}
+              tick={{ fontSize: 12 }}
+              width={isMobile ? 36 : 60}
+              label={isMobile ? undefined : { value: 'Number of Games', angle: -90, position: 'insideLeft' }}
             />
             <Tooltip 
               cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
@@ -71,7 +77,7 @@ export default function OpponentRatingStats({ games }: OpponentRatingStatsProps)
 
         {/* Summary Table */}
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs sm:text-sm max-[374px]:text-[11px] max-[374px]:[&_td]:px-0.5 max-[374px]:[&_th]:px-0.5 [&_td]:px-1 [&_td]:py-2 [&_th]:px-1 [&_th]:py-2 sm:[&_td]:px-2 sm:[&_th]:px-2">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left p-2">{MODES[mode].axis}</th>
@@ -85,7 +91,7 @@ export default function OpponentRatingStats({ games }: OpponentRatingStatsProps)
             <tbody>
               {ratingStats.map((stat) => (
                 <tr key={stat.ratingRange} className="border-b border-border/50">
-                  <td className="p-2">{stat.ratingRange}</td>
+                  <td className="p-2 whitespace-nowrap">{stat.ratingRange}</td>
                   <td className="text-right p-2">{stat.games}</td>
                   <td className="text-right p-2 text-green-600 dark:text-green-400">{stat.wins}</td>
                   <td className="text-right p-2 text-yellow-600 dark:text-yellow-400">{stat.draws}</td>

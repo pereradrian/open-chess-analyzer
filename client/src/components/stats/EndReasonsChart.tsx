@@ -1,5 +1,5 @@
 import StatsBase from "./StatsBase";
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { TotalMatchesStats } from "@/utils/statsCalculator";
 
 const COLORS = {
@@ -22,45 +22,47 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
     .sort((a, b) => b.value - a.value);
 
     return (
-      <div className="flex-1 flex flex-col items-center justify-center">
-        <h4 className="text-sm font-semibold mb-2 text-center">{title}</h4>
-        <div className="w-full h-64 m-4">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart  margin={{ top: 16, right: 0, bottom: 16, left: 0 }}>
-            <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              labelLine={false}
-              label={({ percentage }) => `${percentage.toFixed(1)} %`}
-              outerRadius={64}
-              fill="#8884d8"
-              dataKey="value"
-            >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-              ))}
-            </Pie>
-            <Tooltip 
-              contentStyle={{
-                backgroundColor: 'var(--card)', 
-                border: '1px solid var(--border)' 
-              }}
-              itemStyle={{ color: 'var(--foreground)' }}
-              labelStyle={{ color: 'var(--foreground)' }}
-              formatter={(value: number, name: string, entry: any) => {
-                const percentage = entry?.payload?.[0]?.payload?.percentage ?? 0;
-                return [`${value} (${percentage.toFixed(1)}%)`, name];
-              }}
-            />
-            <Legend
-              layout="horizontal"
-              verticalAlign="bottom"
-              align="center"
-              wrapperStyle={{ height: '24px' }}
-              />
-          </PieChart>
-        </ResponsiveContainer>
+      <div>
+        <h4 className="text-sm font-semibold mb-2 md:text-center">{title}</h4>
+        {/* Chart beside its legend on phones, above it on larger screens */}
+        <div className="flex items-center gap-4 md:flex-col">
+          <div className="size-28 shrink-0 md:size-40">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={chartData} outerRadius="95%" dataKey="value">
+                  {chartData.map((entry, index) => (
+                    <Cell key={entry.name} fill={colors[index % colors.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  allowEscapeViewBox={{ x: true, y: true }}
+                  wrapperStyle={{ zIndex: 10 }}
+                  contentStyle={{
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid var(--border)'
+                  }}
+                  itemStyle={{ color: 'var(--foreground)' }}
+                  formatter={(value: number, name: string, entry) =>
+                    [`${value} (${entry.payload.percentage.toFixed(1)}%)`, name]
+                  }
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="min-w-0 flex-1 space-y-1 text-xs md:w-full md:max-w-56 md:text-sm">
+            {chartData.map((entry, index) => (
+              <li key={entry.name} className="flex items-baseline gap-2">
+                <span
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: colors[index % colors.length] }}
+                />
+                <span className="min-w-0 flex-1 first-letter:uppercase">{entry.name}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {entry.percentage.toFixed(1)}%
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     );
@@ -73,7 +75,7 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
       showColorFilters={true}
       showResultFilters={true}
     >
-      <div className="grid grid-rows-2 gap-8">
+      <div className="space-y-8">
           { /* Global results */}
           <div>
             <h3 className="text-sm font-semibold mb-4">Global</h3>
@@ -93,7 +95,7 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
                     {renderPieChart(
                       reasons,
                       chartColor,
-                      `${label}: ${totalKey} (${percentage} %)`
+                      `${label}: ${totalKey} (${percentage}%)`
                     )}
                   </div>
                 );
@@ -108,7 +110,7 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
           return (
             <div key={color}>
               <h3 className="text-sm font-semibold mb-4">
-                As {color}: {`${totalMatchesAsColor} (${totalPercentage} %)`}
+                As {color}: {`${totalMatchesAsColor} (${totalPercentage}%)`}
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -126,7 +128,7 @@ export default function EndReasonsChart( {totalMatchesStats} : {totalMatchesStat
                       {renderPieChart(
                         reasons,
                         chartColor,
-                        `${label}: ${totalKey} (${percentage} %)`
+                        `${label}: ${totalKey} (${percentage}%)`
                       )}
                     </div>
                   );

@@ -68,15 +68,15 @@ export default function AccuracyStats({ games }: { games: ChessComGame[] }) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-xs sm:text-sm max-[374px]:text-[11px] max-[374px]:[&_td]:px-0.5 max-[374px]:[&_th]:px-0.5 [&_td]:px-1 [&_td]:py-2 [&_th]:px-1 [&_th]:py-2 sm:[&_td]:px-2 sm:[&_th]:px-2">
             <thead>
               <tr className="border-b border-border">
                 <th className="text-left p-2">Source</th>
                 <th className="text-right p-2">Games</th>
                 <th className="text-right p-2">Overall</th>
-                <th className="text-right p-2">In wins</th>
-                <th className="text-right p-2">In draws</th>
-                <th className="text-right p-2">In losses</th>
+                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">wins</span></th>
+                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">draws</span></th>
+                <th className="text-right p-2"><span className="hidden sm:inline">In </span><span className="capitalize sm:normal-case">losses</span></th>
               </tr>
             </thead>
             <tbody>
@@ -172,7 +172,7 @@ function StockfishControls({ games }: { games: ChessComGame[] }) {
           Want the accuracy of all your games? Install {APP_TITLE} on your
           computer and analyze them with Stockfish, for free.
         </p>
-        <Button variant="outline" asChild>
+        <Button variant="outline" className="h-11 w-full sm:h-9 sm:w-auto" asChild>
           <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
             <GitHubLogo className="size-4" />
             Get it on GitHub
