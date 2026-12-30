@@ -1,5 +1,11 @@
 import { ReactNode } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 interface StatsBaseProps {
   title: string;
@@ -16,7 +22,6 @@ export default function StatsBase({
   children,
   className = "",
 }: StatsBaseProps) {
-
   return (
     <Card className={className}>
       <CardHeader>
@@ -27,9 +32,7 @@ export default function StatsBase({
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        {children}
-      </CardContent>
+      <CardContent>{children}</CardContent>
     </Card>
   );
 }

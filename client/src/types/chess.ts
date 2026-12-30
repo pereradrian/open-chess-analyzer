@@ -2,11 +2,11 @@ export interface ChessComPlayer {
   username: string;
   rating: number;
   result: string;
-  '@id': string;
+  "@id": string;
 }
 
 export interface ChessComGame {
-  hero: string
+  hero: string;
   white: ChessComPlayer;
   black: ChessComPlayer;
   accuracies?: {
@@ -19,7 +19,7 @@ export interface ChessComGame {
   start_time?: number;
   end_time: number;
   time_control: string;
-  time_class: 'daily' | 'rapid' | 'blitz' | 'bullet';
+  time_class: "daily" | "rapid" | "blitz" | "bullet";
   rules: string;
   rated?: boolean;
   tcn?: string;
@@ -59,8 +59,8 @@ export interface GameStats {
     losses: number;
     draws: number;
   };
-  averageHeroRating: number,
-  averageOpponentRating: number,
+  averageHeroRating: number;
+  averageOpponentRating: number;
 }
 
 export interface OpponentRatingStats {
