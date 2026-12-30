@@ -135,7 +135,8 @@ jobs:
       - name: Check what it serves
         run: |
           docker run --rm -d --name app --read-only --tmpfs /tmp -p 8080:5330 open-chess-stats
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:8080/
+          # Until it has started, the connection is cut
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 -o /dev/null http://localhost:8080/
           curl -fsS http://localhost:8080/sw.js | grep -q "/assets/"
           curl -fsSI http://localhost:8080/ | grep -i "content-security-policy"
           # Stockfish must never be available on the public version
