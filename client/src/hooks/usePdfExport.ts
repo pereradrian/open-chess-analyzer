@@ -1,5 +1,18 @@
 import { useState } from 'react';
 
+/** The text of the page's own stylesheets */
+async function getStyles(): Promise<string> {
+  const links = document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]');
+  const texts = await Promise.all(
+    Array.from(links, async ({ href }) => {
+      const response = await fetch(href);
+      if (!response.ok) throw new Error(`HTTP ${response.status}: ${href}`);
+      return response.text();
+    })
+  );
+  return texts.join('\n');
+}
+
 export function usePdfExport() {
   const [exporting, setExporting] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -23,9 +36,10 @@ export function usePdfExport() {
       }
 
       // Loaded on demand: most visits do not export
-      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+      const [{ default: html2canvas }, { default: jsPDF }, styles] = await Promise.all([
         import('html2canvas-pro'),
         import('jspdf'),
+        getStyles(),
       ]);
 
       // Create PDF
@@ -49,7 +63,11 @@ export function usePdfExport() {
           logging: false,
           backgroundColor: '#ffffff',
           // Show scrollable content in full, so the PDF is not cut off
-          onclone: (_document, clonedSection) => {
+          onclone: (clonedDocument, clonedSection) => {
+            // The copy of the page cannot load its stylesheet without a connection
+            const style = clonedDocument.createElement('style');
+            style.textContent = styles;
+            clonedDocument.head.append(style);
             clonedSection.querySelectorAll<HTMLElement>('[data-pdf-expand]').forEach(el => {
               el.style.maxHeight = 'none';
               el.style.overflow = 'visible';
