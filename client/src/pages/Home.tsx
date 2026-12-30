@@ -11,6 +11,7 @@ import { useGameAnalysis } from "@/hooks/useGameAnalysis";
 import { usePdfExport } from "@/hooks/usePdfExport";
 import { downloadPgns } from "@/utils/downloadPgns";
 import { formatTimeAgo } from "@/utils/format";
+import InstallButton from "@/components/InstallButton";
 import SavedPlayers from "@/components/SavedPlayers";
 
 // Loaded with the first games: the charts are a big part of the app
@@ -65,14 +66,17 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card">
-        <div className="container py-4 sm:py-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
-            <Crown className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
-            {APP_TITLE}
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
-            Analyze your Chess.com games in depth
-          </p>
+        <div className="container flex items-center justify-between gap-2 py-4 sm:py-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2 sm:gap-3">
+              <Crown className="w-7 h-7 sm:w-8 sm:h-8 text-primary" />
+              {APP_TITLE}
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground mt-1 sm:mt-2">
+              Analyze your Chess.com games in depth
+            </p>
+          </div>
+          <InstallButton />
         </div>
       </header>
 

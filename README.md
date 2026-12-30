@@ -17,6 +17,8 @@ There is no account and no tracking: your browser gets the games straight from C
 
 The games are saved in your browser, so a player you already opened loads at once and only new games are downloaded. You can switch between saved players, and delete them under **Manage**.
 
+You can also install it like any other app, on a phone or a computer: press **Install** at the top, or in Safari choose **Share** and then **Add to Home Screen**. It opens without a connection, with the players you have saved.
+
 ## Getting started
 
 ```bash

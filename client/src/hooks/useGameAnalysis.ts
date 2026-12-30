@@ -156,7 +156,9 @@ export function useGameAnalysis() {
       if (result) show(result);
     } catch (err) {
       if (isCancelled()) return;
-      const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+      const errorMessage = !navigator.onLine
+        ? 'There is no connection. You can still open the players you have saved.'
+        : err instanceof Error ? err.message : 'Unknown error';
       setError(errorMessage);
       setProgress({
         stage: 'error',
