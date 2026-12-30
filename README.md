@@ -1,6 +1,6 @@
 # OpenChessStats
 
-**[Try it live](https://open-chess-analyzer.oddkernel.com)**: enter any Chess.com username, nothing to install. The live version does not include the Stockfish analysis, which runs on your own computer.
+**[Try it live](https://open-chess-stats.oddkernel.com)**: enter any Chess.com username, nothing to install. The live version does not include the Stockfish analysis, which runs on your own computer.
 
 Detailed statistics of your whole [Chess.com](https://www.chess.com) history, in your browser. Enter a username and the app downloads the public games and shows:
 

@@ -23,7 +23,8 @@
   "secrets": { "file": null },
   "alerts": {},
   "publishing": {
-    "domain": "open-chess-analyzer.oddkernel.com",
+    "domain": "open-chess-stats.oddkernel.com",
+    "redirect_from": ["open-chess-analyzer.oddkernel.com"],
     "public_routes": ["*"],
     "all_public_reviewed": true,
     "requests_per_minute": 600,
